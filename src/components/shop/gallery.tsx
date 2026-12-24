@@ -22,7 +22,7 @@ export function Gallery({ images, name, slug, panel, compact }: { images: string
     <div className={`min-w-0 ${compact ? "mx-auto w-full max-md:max-w-80" : "md:sticky md:top-36 md:self-start"}`}>
       <div className={`${panel} relative overflow-hidden rounded-md`}>
         <div ref={track} tabIndex={three ? -1 : 0} aria-label={`${name} photos`} role="group" className={`swipe scroll-smooth transition-opacity duration-300 ${three && state === "ready" ? "invisible opacity-0" : ""}`} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-          {images.map((src, i) => <img key={src} src={src} alt={`${name}, photo ${i + 1} of ${images.length}`} width={800} height={800} className={`cut aspect-square w-full shrink-0 snap-start object-contain ${compact ? "p-5" : "p-6 lg:p-10"}`} />)}
+          {images.map((src, i) => <img key={src} src={src} alt={`${name}, photo ${i + 1} of ${images.length}`} width={800} height={800} draggable={false} className={`cut aspect-square w-full shrink-0 snap-start object-contain ${compact ? "p-5" : "p-6 lg:p-10"}`} />)}
         </div>
         {three && <View3D depth={thicknessOf(slug)} front={images[0]} back={HAS_BACK_PHOTO.has(slug) ? images[1] : undefined} name={name} onReady={() => setState("ready")} onFail={() => setState("none")} />}
       </div>

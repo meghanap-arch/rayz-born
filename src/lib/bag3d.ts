@@ -1,9 +1,10 @@
 // Builds a turnable 3D bag from a product photo. No outside library.
+// One hidden WebGL canvas draws every bag and the result is copied to the page, because
+// browsers allow only a few 3D views at once and a shop page shows many.
 // 1. cut the bag out of its plain background  2. give the cut-out a rounded thickness  3. draw it with WebGL
 import { PHOTO_SERVER } from "@/config/site";
 
 const M = 512; // size of the working mask
-const TEX = 1024; // size of the picture on the bag
 
 type Cut = { tex: HTMLCanvasElement; inside: Uint8Array; box: [number, number, number, number]; avg: [number, number, number]; aspect: number };
 
@@ -18,7 +19,7 @@ function load(src: string) {
 }
 
 /** Finds the bag in the photo. Throws when the background is not plain enough. */
-function cutOut(img: HTMLImageElement): Cut {
+function cutOut(img: HTMLImageElement, TEX: number): Cut {
   const small = document.createElement("canvas");
   small.width = small.height = M;
   const sx = small.getContext("2d", { willReadFrequently: true })!;
@@ -134,21 +135,74 @@ gl_FragColor=vec4(c*(.62+.5*l)+s,1.)*smoothstep(.3,.75,al);}`;
 type Mat = Float32Array;
 const mul = (a: Mat, b: Mat) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
 
-export type Bag3D = { draw: (yaw: number, pitch: number, zoom: number) => void; free: () => void };
+/** Turning is cheap, so a bag can be drawn on any number of canvases */
+export type Bag3D = { draw: (to: HTMLCanvasElement, yaw: number, pitch: number, zoom: number) => void };
 
-export async function makeBag(canvas: HTMLCanvasElement, front: string, back: string | undefined, depth: number): Promise<Bag3D> {
-  const [fi, bi] = await Promise.all([load(front), back ? load(back).catch(() => null) : null]);
-  const f = cutOut(fi);
-  let bk: Cut | null = null;
-  if (bi) try { bk = cutOut(bi); } catch { /* the plain back is used */ }
+type Stage = { canvas: HTMLCanvasElement; gl: WebGLRenderingContext; prog: WebGLProgram; loc: (n: string) => WebGLUniformLocation | null };
+let shared: Stage | null = null;
+function stage(): Stage {
+  if (shared && !shared.gl.isContextLost()) return shared;
+  const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true });
   if (!gl) throw new Error("webgl");
+  const prog = gl.createProgram()!;
+  for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]] as const) { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); }
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("shader");
+  gl.useProgram(prog);
+  const known: Record<string, WebGLUniformLocation | null> = {};
+  const loc = (n: string) => (known[n] ??= gl.getUniformLocation(prog, n));
+  gl.uniform1i(loc("a"), 0); gl.uniform1i(loc("k"), 1); gl.uniform1i(loc("b"), 2);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.enable(gl.SCISSOR_TEST);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.clearColor(0, 0, 0, 0);
+  return (shared = { canvas, gl, prog, loc });
+}
+
+type Want = { front: string; back?: string; depth: number; small?: boolean; sharp?: boolean };
+const kept = new Map<string, { bag: Promise<Bag3D & { free: () => void }>; users: number; timer?: ReturnType<typeof setTimeout> }>();
+let line: Promise<unknown> = Promise.resolve();
+
+/** Gives the 3D bag for a photo. The same bag shown twice is built once. Call `done` when it leaves the page. */
+export function getBag(want: Want): { bag: Promise<Bag3D>; done: () => void } {
+  const key = `${want.front}|${want.depth}|${want.small ? 1 : 0}${want.sharp ? "s" : ""}`;
+  let k = kept.get(key);
+  if (!k) {
+    // one at a time, with a pause in between, so scrolling stays smooth
+    const bag = want.small ? line.then(() => new Promise((ok) => setTimeout(ok, 30))).then(() => build(want)) : build(want);
+    if (want.small) line = bag.catch(() => null);
+    k = { bag, users: 0 };
+    kept.set(key, k);
+    bag.catch(() => kept.delete(key));
+  }
+  const mine = k;
+  clearTimeout(mine.timer);
+  mine.users++;
+  return {
+    bag: mine.bag,
+    done: () => { if (--mine.users < 1) mine.timer = setTimeout(() => { if (kept.get(key) === mine) kept.delete(key); mine.bag.then((b) => b.free()).catch(() => null); }, 4000); },
+  };
+}
+
+/** The photo server also has a 500 pixel copy of each photo, a fifth of the download */
+const lighter = (src: string) => (src.startsWith(PHOTO_SERVER) ? src.replace("1000x1000", "500x500") : src);
+
+async function build({ front, back, depth, small, sharp }: Want): Promise<Bag3D & { free: () => void }> {
+  const { gl, prog, loc, canvas } = stage();
+  const get = (src: string) => (small && !sharp && lighter(src) !== src ? load(lighter(src)).catch(() => load(src)) : load(src));
+  const [fi, bi] = await Promise.all([get(front), back ? get(back).catch(() => null) : null]);
+  const TEX = small && !sharp ? 512 : 1024, points = small ? 14000 : 60000; // 65,000 is the most an old phone can draw
+  const f = cutOut(fi, TEX);
+  let bk: Cut | null = null;
+  if (bi) try { bk = cutOut(bi, TEX); } catch { /* the plain back is used */ }
   const { h, d } = heights(f, depth);
 
   // grid of points over the bag
   const [x0, y0, x1, y1] = f.box;
   const w = (x1 - x0) * f.aspect, tall = y1 - y0, unit = 1.7 / Math.max(w, tall);
-  const cols = Math.round(Math.min(330, Math.sqrt((60000 * w) / tall))), rows = Math.floor(60000 / (cols + 1)) - 1; // most points an old phone can draw
+  const cols = Math.round(Math.min(330, Math.sqrt((points * w) / tall))), rows = Math.floor(points / (cols + 1)) - 1;
   const read = (g: Float32Array, x: number, y: number) => { // smooth reading between mask points
     const a = Math.max(0, Math.min(M - 2, Math.floor(x))), b = Math.max(0, Math.min(M - 2, Math.floor(y))), u = Math.min(1, Math.max(0, x - a)), v = Math.min(1, Math.max(0, y - b)), i = b * M + a;
     return (g[i] * (1 - u) + g[i + 1] * u) * (1 - v) + (g[i + M] * (1 - u) + g[i + M + 1] * u) * v;
@@ -156,7 +210,8 @@ export async function makeBag(canvas: HTMLCanvasElement, front: string, back: st
   const at = (x: number, y: number) => read(h, x, y);
   const RIM = 11; // colours near the edge are taken from a little further in, so no background shows on the sides
   const make = (s: 1 | -1) => {
-    const out: number[] = [];
+    const out = new Float32Array((rows + 1) * (cols + 1) * 10);
+    let o = 0;
     for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) {
       const x = x0 + ((x1 - x0) * c) / cols, y = y0 + ((y1 - y0) * r) / rows, z = at(x, y);
       const gx = (at(x + 3, y) - at(x - 3, y)) / (6 * f.aspect), gy = (at(x, y + 3) - at(x, y - 3)) / 6, len = Math.hypot(gx, gy, 1);
@@ -167,22 +222,18 @@ export async function makeBag(canvas: HTMLCanvasElement, front: string, back: st
         const sx = x + ((ux / ul) * (RIM - dd)) / f.aspect, sy = y + (uy / ul) * (RIM - dd);
         if (read(d, sx, sy) > dd) { tx = sx; ty = sy; }
       }
-      out.push(((x - (x0 + x1) / 2) * f.aspect) * unit, -(y - (y0 + y1) / 2) * unit, s * z * unit, -gx / len, gy / len, s / len, x / M, y / M, tx / M, ty / M);
+      out.set([((x - (x0 + x1) / 2) * f.aspect) * unit, -(y - (y0 + y1) / 2) * unit, s * z * unit, -gx / len, gy / len, s / len, x / M, y / M, tx / M, ty / M], o);
+      o += 10;
     }
-    return new Float32Array(out);
+    return out;
   };
   const idx: number[] = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * (cols + 1) + c; idx.push(i, i + 1, i + cols + 1, i + 1, i + cols + 2, i + cols + 1); }
 
-  const prog = gl.createProgram()!;
-  for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]] as const) { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); }
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("shader");
-  gl.useProgram(prog);
   const buf = ([1, -1] as const).map((s) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, make(s), gl.STATIC_DRAW); return b; });
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  const order = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, order);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
-  const loc = (n: string) => gl.getUniformLocation(prog, n);
 
   // soft-edged mask, pulled in slightly so no white rim shows
   const mask = document.createElement("canvas");
@@ -197,32 +248,37 @@ export async function makeBag(canvas: HTMLCanvasElement, front: string, back: st
   }
   mx.putImageData(md, 0, 0);
   const texture = (n: number, src: HTMLCanvasElement) => {
+    const tx = gl.createTexture(), kind = n === 1 ? gl.LUMINANCE : gl.RGB;
     gl.activeTexture(gl.TEXTURE0 + n);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+    gl.bindTexture(gl.TEXTURE_2D, tx);
+    gl.texImage2D(gl.TEXTURE_2D, 0, kind, kind, gl.UNSIGNED_BYTE, src);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, n === 1 ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    return tx;
   };
-  texture(0, f.tex); texture(1, mask); texture(2, (bk ?? f).tex);
-  gl.uniform1i(loc("a"), 0); gl.uniform1i(loc("k"), 1); gl.uniform1i(loc("b"), 2);
-  gl.uniform1f(loc("hasBack"), bk ? 1 : 0);
+  const pics = [texture(0, f.tex), texture(1, mask)];
+  pics.push(bk ? texture(2, bk.tex) : pics[0]);
   const rect = (c: Cut) => [c.box[0] / M, c.box[1] / M, (c.box[2] - c.box[0]) / M, (c.box[3] - c.box[1]) / M];
-  gl.uniform4fv(loc("fb"), rect(f)); gl.uniform4fv(loc("bb"), rect(bk ?? f));
-  gl.uniform3fv(loc("avg"), f.avg);
-  gl.enable(gl.DEPTH_TEST);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  gl.clearColor(0, 0, 0, 0);
+  const fb = rect(f), bb = rect(bk ?? f), avg = f.avg, hasBack = bk ? 1 : 0, count = idx.length;
+  f.tex.width = 0; if (bk) bk.tex.width = 0; // the pictures are on the graphics card now
+  let freed = false;
 
   return {
-    draw(yaw, pitch, zoom) {
-      const box = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-      const W = Math.max(1, Math.round(canvas.clientWidth * dpr)), HH = Math.max(1, Math.round(canvas.clientHeight * dpr));
-      if (!box.width) return;
-      if (canvas.width !== W || canvas.height !== HH) { canvas.width = W; canvas.height = HH; }
+    draw(to, yaw, pitch, zoom) {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      const W = Math.round(to.clientWidth * dpr), HH = Math.round(to.clientHeight * dpr);
+      if (freed || W < 2 || HH < 2) return;
+      if (gl.isContextLost()) throw new Error("lost");
+      if (to.width !== W || to.height !== HH) { to.width = W; to.height = HH; }
+      if (canvas.width < W || canvas.height < HH) { canvas.width = Math.max(canvas.width, W); canvas.height = Math.max(canvas.height, HH); }
       gl.viewport(0, 0, W, HH);
+      gl.scissor(0, 0, W, HH);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      pics.forEach((x, n) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, x); });
+      gl.uniform1f(loc("hasBack"), hasBack);
+      gl.uniform4fv(loc("fb"), fb); gl.uniform4fv(loc("bb"), bb); gl.uniform3fv(loc("avg"), avg);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, order);
       const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
       const turn = mul(new Float32Array([1, 0, 0, 0, 0, cx, sx, 0, 0, -sx, cx, 0, 0, 0, 0, 1]), new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1]));
       const view = new Float32Array(turn);
@@ -235,9 +291,12 @@ export async function makeBag(canvas: HTMLCanvasElement, front: string, back: st
         gl.bindBuffer(gl.ARRAY_BUFFER, b);
         (["p", "n", "t"] as const).forEach((name, k) => { const l = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k === 2 ? 4 : 3, gl.FLOAT, false, 40, k * 12); });
         gl.uniform1f(loc("side"), i ? -1 : 1);
-        gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
       });
+      const c = to.getContext("2d")!;
+      c.clearRect(0, 0, W, HH);
+      c.drawImage(canvas, 0, canvas.height - HH, W, HH, 0, 0, W, HH);
     },
-    free: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
+    free: () => { freed = true; buf.forEach((b) => gl.deleteBuffer(b)); gl.deleteBuffer(order); new Set(pics).forEach((x) => gl.deleteTexture(x)); },
   };
 }

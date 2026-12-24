@@ -7,7 +7,9 @@ import { addToCart } from "@/app/actions/shop";
 import { ActionButton } from "@/components/action-button";
 import { Stars } from "@/components/ui";
 import type { CardProduct } from "@/lib/products";
+import { bagOf } from "@/config/three-d";
 import { panelOf } from "@/lib/tint";
+import { BagPhoto } from "./bag-photo";
 import { BuyBox } from "./buy-box";
 import { Gallery } from "./gallery";
 import { CompareButton, WishButton } from "./product-actions";
@@ -25,7 +27,7 @@ export function ProductCard({ p, wished, compared, lowAt }: { p: CardProduct; wi
     <article className="group flex h-full flex-col">
       <div className={`${panelOf(p.id)} relative mb-3 overflow-hidden rounded-md`}>
         <Link href={href} tabIndex={-1} aria-hidden className="block aspect-[4/5] pt-[17%]">
-          <img src={p.images[0]} alt="" width={400} height={400} loading="lazy" className={`cut size-full object-contain px-[7%] pb-[9%] transition-transform duration-300 group-hover:scale-105 ${p.stock < 1 ? "opacity-45" : ""}`} />
+          <BagPhoto bag={bagOf(p)} className={`size-full ${p.stock < 1 ? "opacity-45" : ""}`} photoClass="px-[7%] pb-[9%]" />
         </Link>
         <SwingTag price={p.price} mrp={p.mrp} discount={p.discount} />
         {p.stock < 1 && <span className="tag absolute bottom-3 left-3 bg-white">Out of stock</span>}

@@ -20,10 +20,10 @@ function Links({ categories, admin, sale }: P) {
   ];
   return (
     <nav aria-label="Categories" className="hidden lg:block">
-      <ul className="wrap flex flex-wrap gap-x-7">
+      <ul className="wrap flex flex-wrap gap-x-5 xl:gap-x-7">
         {items.map((i) => (
           <li key={i.href}>
-            <Link href={i.href} aria-current={i.on ? "page" : undefined} className={`block border-b-[3px] pt-1 pb-3 text-[0.95rem] font-medium ${i.on ? "border-aqua" : "border-transparent hover:border-line"}`}>{i.label}</Link>
+            <Link href={i.href} aria-current={i.on ? "page" : undefined} className={`block border-b-[3px] pt-1 pb-3 text-sm xl:text-[0.95rem] font-medium ${i.on ? "border-aqua" : "border-transparent hover:border-line"}`}>{i.label}</Link>
           </li>
         ))}
       </ul>

@@ -15,32 +15,31 @@ export function View3D({ front, back, depth, name, onReady, onFail }: { front: s
   const calls = useRef({ onReady, onFail });
   calls.current = { onReady, onFail };
 
-  const paint = () => { const c = cam.current; bag.current?.draw(c.yaw, c.pitch, c.zoom); };
+  const paint = () => { const c = cam.current; if (canvas.current) bag.current?.draw(canvas.current, c.yaw, c.pitch, c.zoom); };
   const took = () => { mine.current = true; setTouched(true); };
 
   useEffect(() => {
-    let alive = true, frame = 0, start = 0;
+    let alive = true, frame = 0, start = 0, done = () => {};
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const el = canvas.current!;
     const tick = (t: number) => {
       const c = cam.current;
       start ||= t;
       if (!mine.current && !still) c.yaw = -0.75 * Math.cos((t - start) / 1500); // gentle sway until someone takes over
       else if (!drag.current && Math.abs(c.speed) > 0.0005) { c.yaw += c.speed; c.speed *= 0.94; }
-      if (!document.hidden) paint();
+      try { if (!document.hidden) paint(); } catch { return calls.current.onFail(); }
       frame = requestAnimationFrame(tick);
     };
     import("@/lib/bag3d")
-      .then((m) => m.makeBag(el, front, back, depth))
+      .then((m) => { const got = m.getBag({ front, back, depth }); if (alive) done = got.done; else got.done(); return got.bag; })
       .then((b) => {
-        if (!alive) return b.free();
+        if (!alive) return;
         bag.current = b;
         if (still) cam.current.yaw = -0.4;
         calls.current.onReady();
         frame = requestAnimationFrame(tick);
       })
       .catch(() => alive && calls.current.onFail());
-    return () => { alive = false; cancelAnimationFrame(frame); bag.current?.free(); bag.current = null; };
+    return () => { alive = false; cancelAnimationFrame(frame); bag.current = null; done(); };
   }, [front, back, depth]);
 
   const zoom = (k: number) => { took(); cam.current.zoom = Math.min(2, Math.max(0.7, cam.current.zoom * k)); };

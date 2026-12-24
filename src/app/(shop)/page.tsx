@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { BagPhoto } from "@/components/shop/bag-photo";
 import { Countdown } from "@/components/shop/countdown";
 import { ZipHero } from "@/components/shop/zip-hero";
 import { ProductGrid } from "@/components/shop/product-grid";
 import type { HomeSection } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { cardInclude, getCategories, getLogoBags, getRecent, toCard } from "@/lib/products";
+import { cardInclude, getBagFor, getCategories, getLogoBags, getRecent, toCard } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
 import { panelColours } from "@/lib/tint";
 
@@ -31,10 +32,10 @@ async function Section({ s }: { s: HomeSection }) {
           <Head s={s} />
           {/* First and fourth categories get the big panels. The pattern repeats if you add more. */}
           <ul className="grid auto-rows-[13rem] grid-cols-2 gap-3 md:auto-rows-[17rem] md:gap-4 lg:grid-cols-4">
-            {cats.map((c, i) => (
+            {(await Promise.all(cats.map(async (c) => ({ ...c, bag: await getBagFor(c.image) })))).map((c, i) => (
               <li key={c.id} className={["col-span-2 row-span-2", "", "", "col-span-2", "lg:col-span-2", "lg:col-span-2"][i % 6]}>
                 <Link href={`/shop?category=${c.slug}`} className={`group panel-${[1, 2, 3, 4, 2, 1][i % 6]} relative block size-full overflow-hidden rounded-md`}>
-                  <img src={c.image || "/images/placeholder.svg"} alt="" loading="lazy" className={`cut absolute object-contain transition-transform duration-300 group-hover:scale-105 ${i % 6 === 0 ? "inset-x-0 bottom-0 mx-auto h-[74%] w-[92%] md:right-2 md:left-auto md:mx-0 md:h-[82%] md:w-[80%]" : "right-0 bottom-2 h-[66%] w-[88%] object-right-bottom pr-3 md:h-[72%]"}`} />
+                  <BagPhoto bag={c.bag} sharp={i % 6 === 0} zoom={1.2} className={`absolute ${i % 6 === 0 ? "inset-x-0 bottom-0 mx-auto h-[74%] w-[92%] md:right-2 md:left-auto md:mx-0 md:h-[84%] md:w-[80%]" : [1, 2].includes(i % 6) ? "right-0 bottom-1 aspect-square h-[58%] md:right-1 md:h-[64%]" : "right-0 bottom-1 aspect-square h-[70%] max-w-full md:right-2 md:h-[78%]"}`} photoClass="p-[6%]" />
                   <span className="absolute top-4 left-4 md:top-6 md:left-6">
                     <span className={`display on-panel block max-w-[9ch] ${i % 6 === 0 ? "text-6xl leading-[0.88] md:text-8xl" : "text-[1.7rem] leading-[0.95] md:text-[2.6rem]"} ${[3, 4, 5].includes(i % 6) ? "lg:max-w-[12ch]" : ""}`}>{c.name}</span>
                   </span>
@@ -58,7 +59,7 @@ async function Section({ s }: { s: HomeSection }) {
                 <span className="btn btn-aqua mt-6">Try it now</span>
               </span>
               <span className="plate relative mx-auto block aspect-square w-52 rounded-full sm:w-60">
-                <img src={bags[0].image} alt="" loading="lazy" className="absolute inset-[15%] size-[70%] object-contain" />
+                <BagPhoto bag={await getBagFor(bags[0].image)} plain move="sway" range={0.3} className="absolute inset-[9%] size-[82%]" photoClass="p-[8%]" />
                 <span aria-hidden className="absolute top-[58%] left-1/2 -translate-x-1/2 -rotate-3 rounded-[3px] bg-aqua px-3 py-1 font-bold whitespace-nowrap text-ink outline-1 outline-offset-4 outline-dashed outline-ink group-hover:rotate-0">Your logo</span>
               </span>
             </Link>
@@ -122,7 +123,7 @@ export default async function Home() {
   ]);
   return (
     <>
-      <ZipHero slides={banners} tints={panelColours(s.colorPrimary, s.colorAccent)} />
+      <ZipHero slides={await Promise.all(banners.map(async (b) => ({ ...b, bag: b.image ? await getBagFor(b.image) : null })))} tints={panelColours(s.colorPrimary, s.colorAccent)} />
       <div className="space-y-16 pt-12 md:space-y-24 md:pt-20">{sections.map((x) => <Section key={x.key} s={x} />)}
         {recent.length > 0 && <section className="wrap"><h2 className="display mb-7 text-[2.6rem] leading-[0.95] md:text-6xl">Recently viewed</h2><ProductGrid products={recent} row /></section>}
       </div>

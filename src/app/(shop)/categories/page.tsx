@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCategories, hasSale } from "@/lib/products";
+import { BagPhoto } from "@/components/shop/bag-photo";
+import { getBagFor, getCategories, hasSale } from "@/lib/products";
 
 export const metadata: Metadata = { title: "Categories" };
 
@@ -10,10 +11,10 @@ export default async function Categories() {
     <div className="wrap pt-8 md:pt-12">
       <h1 className="h1 mb-8">Categories</h1>
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {cats.map((c) => (
+        {cats.map(async (c) => (
           <li key={c.id}>
             <Link href={`/shop?category=${c.slug}`} className="flex items-center gap-4 rounded-md border border-line p-3 hover:border-ink">
-              <img src={c.image || "/images/placeholder.svg"} alt="" className="size-24 rounded-full border-line plate object-contain lg:border p-3" />
+              <span className="plate size-24 shrink-0 rounded-full border-line p-1.5 lg:border"><BagPhoto bag={await getBagFor(c.image)} plain className="size-full" photoClass="p-1.5" /></span>
               <span className="min-w-0"><span className="h3 block">{c.name}</span><span className="mt-1 block text-[0.95rem] text-soft">{c.description}</span><span className="mt-1 block text-sm">{c._count.products} products</span></span>
             </Link>
           </li>

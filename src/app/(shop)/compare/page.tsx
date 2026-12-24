@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { clearCompare, toggleCompare } from "@/app/actions/shop";
 import { ActionButton } from "@/components/action-button";
+import { BagPhoto } from "@/components/shop/bag-photo";
 import { Empty, Price, Stars } from "@/components/ui";
+import { bagOf } from "@/config/three-d";
 import { db } from "@/lib/db";
 import { cardInclude, getCompareIds, toCard } from "@/lib/products";
 
@@ -32,7 +34,7 @@ export default async function Compare() {
       <ul className={`grid gap-6 ${["", "md:grid-cols-2", "md:grid-cols-2", "md:grid-cols-3", "md:grid-cols-4"][list.length]}`}>
         {list.map((p) => (
           <li key={p.id} className="flex flex-col rounded-md border border-line p-4 md:row-span-9 md:grid md:grid-rows-subgrid">
-            <Link href={`/product/${p.slug}`}><img src={p.images[0]} alt="" className="aspect-square w-full rounded-[3px] border-line plate object-contain lg:border p-1 max-md:max-h-56" /></Link>
+            <Link href={`/product/${p.slug}`}><span className="plate block w-full rounded-[3px] border-line p-1 lg:border"><BagPhoto bag={bagOf(p)} plain className="mx-auto aspect-square w-full max-md:max-h-56" /></span></Link>
             <h2 className="h3 mt-3 md:mt-0"><Link href={`/product/${p.slug}`} className="hover:underline">{p.name}</Link></h2>
             {facts.map(([label, get]) => <div key={label} className="border-t border-line py-2.5 max-md:mt-2 md:pt-3 md:pb-0"><p className="text-sm text-soft">{label}</p><div>{get(p)}</div></div>)}
             <div className="mt-3 grid gap-2 md:mt-0">

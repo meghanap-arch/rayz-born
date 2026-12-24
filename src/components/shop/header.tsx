@@ -5,6 +5,7 @@ import { getUser } from "@/lib/auth";
 import { getCart } from "@/lib/cart";
 import { getCategories, getWishlistIds, hasSale } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
+import { HeaderShell } from "./header-shell";
 import { MobileMenu } from "./mobile-menu";
 import { NavLinks } from "./nav-links";
 
@@ -17,7 +18,7 @@ export async function Header() {
   return (
     <>
       {s.announcement && <p className="bg-ink px-4 py-2 text-center text-sm text-white">{s.announcement}</p>}
-      <header className="sticky top-0 z-30 border-b border-line bg-white">
+      <HeaderShell>
         <div className="wrap flex h-16 items-center gap-2 lg:h-20 lg:gap-8">
           <MobileMenu sale={sale} categories={categories} user={user && { name: user.name, admin: user.role === "ADMIN" }} />
           <Link href="/" className="flex items-center gap-3" aria-label={`${s.brandName} home`}>
@@ -37,7 +38,7 @@ export async function Header() {
           </div>
         </div>
         <NavLinks sale={sale} categories={categories} admin={user?.role === "ADMIN"} />
-      </header>
+      </HeaderShell>
     </>
   );
 }

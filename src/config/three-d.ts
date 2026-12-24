@@ -7,3 +7,7 @@ export const HAS_BACK_PHOTO = new Set([
   "laptop-backpack-bag-red-and-blue", "laptop-backpack-casual-travel-bag", "stylish-backpack-laptop-bag", "laptop-backpack-bag-black",
   "laptop-backpack-bag-blue", "student-abacus-bag", "school-bag-for-boys-blue-and-orange",
 ]);
+
+export type Bag = { src: string; back?: string; depth: number };
+/** What the 3D view needs to know about a product */
+export const bagOf = (p: { slug: string; images: string[] }): Bag => ({ src: p.images[0], back: HAS_BACK_PHOTO.has(p.slug) ? p.images[1] : undefined, depth: thicknessOf(p.slug) });

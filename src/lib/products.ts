@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { MAX_COMPARE, NEW_FOR_DAYS } from "@/config/site";
+import { bagOf, type Bag } from "@/config/three-d";
 import type { Category, Prisma, Product, Variant } from "@/generated/prisma/client";
 import { getUser } from "./auth";
 import { db } from "./db";
@@ -69,3 +70,10 @@ export const getLogoBags = cache(async () => {
 
 /** Litres from a detail line such as "Capacity: 20 to 30 L". Uses the smaller number. */
 export const litresOf = (details: string) => Number(/capacity:\s*(?:up to\s*)?(\d+)(?:\s*(?:to|-)\s*\d+)?\s*l\b/i.exec(details)?.[1] ?? 0);
+
+/** Category and banner pictures are usually product photos. This finds the product, so the 3D view knows its shape. */
+export const getBagFor = cache(async (image: string): Promise<Bag> => {
+  const p = image && (await db.product.findFirst({ where: { images: { contains: image } }, select: { slug: true, images: true } }));
+  const known = p ? bagOf({ slug: p.slug, images: parseImages(p.images) }) : null;
+  return known?.src === image ? known : { src: image || "/images/placeholder.svg", depth: known?.depth ?? 0.17 };
+});

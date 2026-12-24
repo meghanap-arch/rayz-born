@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BagPhoto } from "@/components/shop/bag-photo";
 import { Filters } from "@/components/shop/filters";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { SortSelect } from "@/components/shop/sort-select";
@@ -7,7 +8,7 @@ import { Empty, Pager } from "@/components/ui";
 import { PRODUCTS_PER_PAGE } from "@/config/site";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { cardInclude, getCategories, toCard } from "@/lib/products";
+import { cardInclude, getBagFor, getCategories, toCard } from "@/lib/products";
 
 type Q = Record<string, string | string[] | undefined>;
 const one = (v: Q[string]) => (Array.isArray(v) ? v[0] : v)?.trim() ?? "";
@@ -65,8 +66,8 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Q> 
     <>
     <div className="panel-4 relative overflow-hidden">
       <div className="wrap relative flex min-h-44 flex-col justify-center py-8 md:min-h-64">
-      {cat?.image && !q && <img src={cat.image} alt="" className="cut absolute right-2 bottom-3 h-[84%] w-1/3 object-contain object-right md:right-10" />}
-      <h1 className="display on-panel max-w-[11ch] text-5xl leading-[0.92] md:text-8xl">{q ? `Results for "${q}"` : cat ? cat.name : sale ? "On sale" : "Shop all"}</h1>
+      {cat?.image && !q && <BagPhoto key={cat.slug} bag={await getBagFor(cat.image)} eager sharp touch move="sway" zoom={1.24} className="absolute top-0 right-1 h-full w-[42%] md:right-10 md:w-[30rem]" photoClass="p-3" />}
+      <h1 className="display on-panel max-w-[11ch] text-5xl max-md:max-w-[58%] leading-[0.92] md:text-8xl">{q ? `Results for "${q}"` : cat ? cat.name : sale ? "On sale" : "Shop all"}</h1>
       {cat?.description && !q && <p className="on-panel mt-3 max-w-xl text-lg max-md:hidden">{cat.description}</p>}
       </div>
     </div>
