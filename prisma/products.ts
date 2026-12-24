@@ -12,7 +12,7 @@ const photo = (p: string) => {
 
 type Row = [name: string, price: number, description: string, details: string, photos: string];
 
-const list: Record<string, { about: string; rows: Row[] }> = {
+const list: Record<string, { about: string; cover?: number; rows: Row[] }> = {
   "Laptop Bags": {
     about: "Backpacks, messenger bags and sleeves for work and college.",
     rows: [
@@ -33,20 +33,22 @@ const list: Record<string, { about: string; rows: Row[] }> = {
   },
   "Backpacks": {
     about: "Drawstring, folding, college and hiking backpacks.",
+    cover: 8,
     rows: [
       ["Dori Backpack Bag (Blue)", 150, "A drawstring bag with one large compartment, strong adjustable cords and a small pocket.", "Material: Polyester; Capacity: 25 L; Pockets: 1", "2025/5/511946993/WM/XN/KV~dori-backpack-bags.jpg 2025/5/511946982/DJ/US/JZ~dori-backpack-bags.jpg 2025/5/511946975/BJ/SS/AB~dori-backpack-bags.jpg"],
       ["Dori Backpack Bag (Black and Green)", 249, "A drawstring backpack for students, with a main compartment for books and a front zip pocket.", "Material: Nylon; Capacity: 30 L; Compartments: 1 plus 1 pocket; Unisex", "2025/4/503286157/ZI/AJ/KH~rb5273-1.jpg 2025/4/503286159/ZH/NT/SE~rb5273-2.jpg 2025/4/503286161/CV/NX/GN~rb5273-3.jpg"],
-      ["Folding Travel Backpack", 449, "Folds small and opens into a full backpack for picnics, beach trips, travel and the gym.", "Material: Nylon; Laptop sleeve: Up to 14 inch; Opening: Top load", "2025/4/503288869/WJ/US/TJ~bag-274.jpg 2025/4/503288986/OS/OR/EX~rb5274-1.jpg 2025/4/503288988/PX/PJ/PN~rb5274-2.jpg"],
+      ["Folding Travel Backpack", 449, "Folds small and opens into a full backpack for picnics, beach trips, travel and the gym.", "Material: Nylon; Laptop sleeve: Up to 14 inch; Opening: Top load", "2025/4/503288986/OS/OR/EX~rb5274-1.jpg 2025/4/503288869/WJ/US/TJ~bag-274.jpg 2025/4/503288988/PX/PJ/PN~rb5274-2.jpg"],
       ["Girls and Women Backpack", 699, "A compact printed backpack for everyday use, about 13.8 x 6 x 12.6 inches.", "Material: Nylon; Colour: Multicolour; Closure: Zipper", "2025/5/513337283/BZ/NM/FN~screenshot-2025-05-24-120711.jpg 2025/5/513337287/UU/XS/JL~screenshot-2025-05-24-120751.jpg 2025/5/513337288/AR/IT/EY~screenshot-2025-05-24-120811.jpg"],
       ["Women's Stylish Backpack", 399, "A small backpack for your phone, cards, cosmetics, tablet and umbrella.", "Material: Polyester; Capacity: Up to 10 L; Colour: Black; Closure: Flap with zipper", "2025/5/513339694/FO/IB/YT~screenshot-2025-05-24-121053.jpg 2025/5/513339704/UF/MP/LF~screenshot-2025-05-24-121151.jpg"],
       ["Girl Book Bag", 399, "A light backpack for books, with two compartments.", "Material: Nylon; Capacity: 25 L; Compartments: 2", "2025/4/501642876/QW/VI/BH~school-book-bag.jpg 2025/4/501642887/KV/YF/SA~school-book-bag.jpg 2025/4/501642893/ZY/KJ/AC~school-book-bag.jpg"],
-      ["Girls College Bag", 550, "A roomy college backpack with a laptop compartment.", "Material: Nylon; Capacity: 30 L; Compartments: 2; Laptop compartment: Yes", "2024/5/416779629/QO/MO/VT~girls-college-bag.jpeg 2024/5/415107588/YH/BR/FA~girls-college-bag.jpeg 2024/5/415107591/YS/KT/UQ~girls-college-bag.jpeg"],
+      ["Girls College Bag", 550, "A roomy college backpack with a laptop compartment.", "Material: Nylon; Capacity: 30 L; Compartments: 2; Laptop compartment: Yes", "2024/5/415107588/YH/BR/FA~girls-college-bag.jpeg 2024/5/416779629/QO/MO/VT~girls-college-bag.jpeg 2024/5/415107591/YS/KT/UQ~girls-college-bag.jpeg"],
       ["Denim Classic Backpack", 1299, "A denim-look backpack with a spacious interior, 37 x 23 x 14 cm.", "Material: Polyester; Capacity: 30 L; Laptop size: 15.6 inch; Compartments: 2; Colour: Blue", "2025/5/513402643/SV/IP/OY~denim-classic-backpack.jpg 2025/5/513402645/HS/SX/GQ~denim-classic-backpack.jpg 2025/5/513402647/YI/RK/CC~denim-classic-backpack.jpg"],
       ["Hiking Backpack", 1300, "A top-loading rucksack with adjustable support for longer walks.", "Capacity: 51 to 60 L; Frameless; Water resistant; Colour: Navy blue", "2026/5/607389102/MW/IT/FX~hiking-backpack.jpg 2026/5/607389103/EN/SW/WA~hiking-backpack.jpg 2026/5/607389104/KI/KW/XB~hiking-backpack.jpg"],
     ],
   },
   "School Bags": {
     about: "Backpacks and trolley bags for school, from small classes to senior years.",
+    cover: 2,
     rows: [
       ["Kids School Bag", 430, "A colourful backpack for young children.", "Material: Polyester; Colour: Blue", "2024/4/407872009/LX/BO/RL~kids-school-bag.png 2024/4/407871856/ZD/GM/GK~kids-school-bag.jpg 2024/4/407871859/PB/RR/SP~kids-school-bag.jpg"],
       ["Student Abacus Bag", 499, "A navy blue backpack for daily use, with contrast piping.", "Material: Canvas; Water resistant; Closure: Zipper; Logo printing available", "2025/5/512576256/AB/YC/XZ~9.jpg 2025/5/512576247/YD/EG/TA~8.jpg 2025/5/512576264/MI/PF/XW~10.jpg"],
@@ -61,6 +63,7 @@ const list: Record<string, { about: string; rows: Row[] }> = {
   },
   "Travel and Trolley Bags": {
     about: "Duffles, trolley bags and travel organisers.",
+    cover: 8,
     rows: [
       ["Laptop Backpack with Trolley", 1599, "A laptop trolley backpack with a padded laptop and tablet pocket and an organiser section.", "Material: Polyester; Laptop size: 17 inch; Embroidery available", "2025/4/503406968/TA/US/OB~laptop-backpack-with-trolleys.jpg 2025/4/503406970/EZ/ES/IH~laptop-backpack-with-trolleys.jpg 2025/4/503406701/AE/XJ/KU~laptop-backpack-with-trolleys.jpg"],
       ["Computer Trolley Backpack", 1450, "A computer backpack on two wheels with a telescopic handle.", "Material: Nylon; Capacity: 31 to 40 L; Laptop size: Up to 17 inch; Wheels: 2", "2024/3/395977859/XT/ME/FT~computer-trolley-backpack.jpg 2024/3/395977861/GN/CH/NQ~computer-trolley-backpack.jpg"],
@@ -79,6 +82,7 @@ const list: Record<string, { about: string; rows: Row[] }> = {
   },
   "Sling and Waist Bags": {
     about: "Messenger, sling and waist bags for daily essentials.",
+    cover: 2,
     rows: [
       ["Leather Sling Messenger Bag", 549, "A crossbody bag for men and women, for going out, parties and office.", "Leather type: Leather; Colour: Black; Unisex; No laptop slot", "2025/4/503302569/PS/SY/ZL~rb5269-1.jpg 2025/4/503302571/CT/DE/QT~rb5269-2.jpg 2025/4/503302574/LP/BA/CU~rb5269-3.jpg"],
       ["Sling Cross Body Messenger Bag", 449, "A small canvas crossbody bag with a spacious main compartment.", "Material: Canvas; Plain design; Water resistant", "2025/4/503300043/LT/TP/LD~sling-messenger-cross-body-bag.jpg 2025/4/503300045/CM/YA/OJ~sling-messenger-cross-body-bag.jpg 2025/4/503300047/PZ/IC/BF~sling-messenger-cross-body-bag.jpg"],
@@ -92,7 +96,7 @@ const list: Record<string, { about: string; rows: Row[] }> = {
     about: "Cotton totes for shopping and insulated bags for lunch.",
     rows: [
       ["Women Tote Handbag", 299, "A medium canvas tote, light and strong enough for daily use, 17 x 14.5 x 4 inches.", "Material: Cotton canvas; Fabric weight: 210 GSM; Handle: Shoulder strap; Custom logo available", "2025/5/513101350/LY/DM/YI~a.jpg 2025/5/513101351/CI/VJ/XC~b.jpg 2025/5/513101352/XC/ZM/IA~c.jpg"],
-      ["Women Tote Bag", 250, "A light, striped cotton tote for every day.", "Material: Cotton; Size: 18 x 18 inch", "2025/5/513106797/SN/II/WR~i.jpg 2025/5/513106799/PL/MW/ZM~j.jpg 2025/5/513106801/OK/VK/YY~k.jpg"],
+      ["Women Tote Bag", 250, "A light, striped cotton tote for every day.", "Material: Cotton; Size: 18 x 18 inch", "2025/5/513106799/PL/MW/ZM~j.jpg 2025/5/513106797/SN/II/WR~i.jpg 2025/5/513106801/OK/VK/YY~k.jpg"],
       ["Plain Cotton Tote Bag", 150, "A cotton tote with room for daily and travel essentials.", "Printing: DTF print; Handle: Shoulder handle", "2025/5/513112067/FY/FA/WQ~o.jpg 2025/5/513112069/DK/TI/IA~p.jpg 2025/5/513112071/YQ/PH/ZI~q.jpg"],
       ["Square Lunch Box Bag", 150, "An insulated lunch bag with a zip top and a carry handle.", "Insulated; Capacity: 10 L; Closure: Zipper", "2025/4/501087630/ZS/ZA/XU~square-shape-lunch-bag.jpg 2025/4/501087631/RE/EE/AQ~square-shape-lunch-bag.jpg"],
       ["Lunch Bag", 170, "A compact, insulated lunch bag in water-resistant fabric.", "Insulated; Capacity: 1 lunch box; Closure: Zipper", "2025/5/511830381/PL/WX/TH~1-1.jpeg 2025/5/511830383/WS/DU/VI~1-2.jpeg"],
@@ -104,6 +108,7 @@ const list: Record<string, { about: string; rows: Row[] }> = {
 export const catalogue = Object.entries(list).map(([name, c]) => ({
   name,
   description: c.about,
+  cover: c.cover ?? 0, // which product photo stands for the category
   products: c.rows.map(([n, price, description, details, photos]) => ({
     name: n, price, description, details: details.split("; ").join("\n"), images: photos.split(" ").map(photo),
   })),

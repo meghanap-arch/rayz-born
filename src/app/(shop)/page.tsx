@@ -1,16 +1,19 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { Countdown } from "@/components/shop/countdown";
-import { HeroSlider } from "@/components/shop/hero-slider";
+import { ZipHero } from "@/components/shop/zip-hero";
 import { ProductGrid } from "@/components/shop/product-grid";
 import type { HomeSection } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { cardInclude, getCategories, getLogoBags, getRecent, toCard } from "@/lib/products";
+import { getSettings } from "@/lib/settings";
+import { panelColours } from "@/lib/tint";
 
 function Head({ s }: { s: HomeSection }) {
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
       <div>
-        <h2 className="h2">{s.title}</h2>
+        <h2 className="display text-[2.6rem] leading-[0.95] md:text-6xl">{s.title}</h2>
         {s.subtitle && <p className="mt-2 text-lg text-soft">{s.subtitle}</p>}
       </div>
       {s.buttonText && s.link && <Link href={s.link} className="link py-1">{s.buttonText}</Link>}
@@ -26,13 +29,16 @@ async function Section({ s }: { s: HomeSection }) {
       return (
         <section className="wrap">
           <Head s={s} />
-          <ul className="swipe -mx-4 scroll-px-4 gap-4 px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-6 lg:px-0">
-            {cats.map((c) => (
-              <li key={c.id} className="w-[38%] shrink-0 snap-start md:w-[24%] lg:w-auto">
-                <Link href={`/shop?category=${c.slug}`} className="group block text-center">
-                  <img src={c.image || "/images/placeholder.svg"} alt="" width={400} height={400} loading="lazy" className="aspect-square w-full rounded-full border-line plate object-contain lg:border p-[14%] ring-ink ring-offset-4 group-hover:ring-2" />
-                  <span className="mt-4 block text-lg leading-tight font-semibold">{c.name}</span>
-                  <span className="text-sm text-soft">{c._count.products} products</span>
+          {/* First and fourth categories get the big panels. The pattern repeats if you add more. */}
+          <ul className="grid auto-rows-[13rem] grid-cols-2 gap-3 md:auto-rows-[17rem] md:gap-4 lg:grid-cols-4">
+            {cats.map((c, i) => (
+              <li key={c.id} className={["col-span-2 row-span-2", "", "", "col-span-2", "lg:col-span-2", "lg:col-span-2"][i % 6]}>
+                <Link href={`/shop?category=${c.slug}`} className={`group panel-${[1, 2, 3, 4, 2, 1][i % 6]} relative block size-full overflow-hidden rounded-md`}>
+                  <img src={c.image || "/images/placeholder.svg"} alt="" loading="lazy" className={`cut absolute object-contain transition-transform duration-300 group-hover:scale-105 ${i % 6 === 0 ? "inset-x-0 bottom-0 mx-auto h-[74%] w-[92%] md:right-2 md:left-auto md:mx-0 md:h-[82%] md:w-[80%]" : "right-0 bottom-2 h-[66%] w-[88%] object-right-bottom pr-3 md:h-[72%]"}`} />
+                  <span className="absolute top-4 left-4 md:top-6 md:left-6">
+                    <span className={`display on-panel block max-w-[9ch] ${i % 6 === 0 ? "text-6xl leading-[0.88] md:text-8xl" : "text-[1.7rem] leading-[0.95] md:text-[2.6rem]"} ${[3, 4, 5].includes(i % 6) ? "lg:max-w-[12ch]" : ""}`}>{c.name}</span>
+                  </span>
+                  <span className="absolute bottom-3 left-4 rounded-[3px] bg-ink px-2.5 py-1 text-sm font-semibold text-white md:bottom-5 md:left-6">{c._count.products} bags</span>
                 </Link>
               </li>
             ))}
@@ -45,9 +51,9 @@ async function Section({ s }: { s: HomeSection }) {
       return (
         <section className="wrap grid gap-4 lg:grid-cols-[1.7fr_1fr]">
           {bags[0] && (
-            <Link href="/logo-preview" className="group on-ink grid items-center gap-4 overflow-hidden rounded-md bg-ink p-6 text-white sm:grid-cols-[1fr_15rem] md:p-10">
+            <Link href="/logo-preview" className="group fabric stitch stitch-thread on-ink grid items-center gap-6 overflow-hidden rounded-md p-8 text-white sm:grid-cols-[1fr_15rem] md:p-12">
               <span>
-                <span className="display block text-4xl md:text-5xl">{s.title}</span>
+                <span className="display block text-5xl leading-[0.92] md:text-7xl">{s.title}</span>
                 <span className="mt-3 block max-w-sm text-lg text-white/85">{s.subtitle}</span>
                 <span className="btn btn-aqua mt-6">Try it now</span>
               </span>
@@ -57,8 +63,8 @@ async function Section({ s }: { s: HomeSection }) {
               </span>
             </Link>
           )}
-          <Link href="/find-a-bag" className="flex flex-col justify-between gap-8 rounded-md bg-aqua p-6 md:p-10">
-            <span><span className="display block text-4xl">Not sure which bag?</span><span className="mt-3 block text-lg">Answer a few quick questions and see what suits you.</span></span>
+          <Link href="/find-a-bag" className="stitch flex flex-col justify-between gap-8 rounded-md bg-aqua p-8 md:p-12">
+            <span><span className="display block text-5xl leading-[0.92]">Not sure which bag?</span><span className="mt-3 block text-lg">Answer a few quick questions and see what suits you.</span></span>
             <span className="btn btn-main self-start">Find my bag</span>
           </Link>
         </section>
@@ -91,12 +97,15 @@ async function Section({ s }: { s: HomeSection }) {
       );
     case "story":
       return (
-        <section className="wrap grid items-center gap-8 md:grid-cols-2 lg:gap-16">
-          {s.image && <img src={s.image} alt="" width={1000} height={800} loading="lazy" className="max-h-[30rem] w-full rounded-md border-line plate object-contain lg:border p-6" />}
-          <div>
-            <h2 className="h2 mb-4">{s.title}</h2>
-            <p className="mb-6 max-w-xl text-lg">{s.subtitle}</p>
-            {s.buttonText && s.link && <Link href={s.link} className="btn btn-line">{s.buttonText}</Link>}
+        <section className="fabric on-ink overflow-hidden text-white">
+          <div className="wrap grid items-center gap-12 py-16 md:grid-cols-[1fr_1.2fr] md:py-24 lg:gap-20">
+            {/* The woven label you find sewn inside a bag */}
+            <div className="stitch stitch-thread mx-auto w-full max-w-md -rotate-2 rounded-[4px] bg-white p-10 text-ink md:p-14"><Logo className="h-auto w-full" /></div>
+            <div>
+              <h2 className="display mb-5 text-5xl leading-[0.92] md:text-7xl">{s.title}</h2>
+              <p className="mb-7 max-w-xl text-lg text-white/90">{s.subtitle}</p>
+              {s.buttonText && s.link && <Link href={s.link} className="btn btn-aqua px-7">{s.buttonText}</Link>}
+            </div>
           </div>
         </section>
       );
@@ -106,16 +115,16 @@ async function Section({ s }: { s: HomeSection }) {
 }
 
 export default async function Home() {
-  const [banners, sections, recent] = await Promise.all([
+  const [banners, sections, recent, s] = await Promise.all([
     db.banner.findMany({ where: { active: true }, orderBy: [{ sort: "asc" }, { id: "asc" }] }),
     db.homeSection.findMany({ where: { enabled: true }, orderBy: { sort: "asc" } }),
-    getRecent(),
+    getRecent(), getSettings(),
   ]);
   return (
     <>
-      <HeroSlider slides={banners} />
-      <div className="space-y-16 pt-8 md:space-y-24 md:pt-10">{sections.map((s) => <Section key={s.key} s={s} />)}
-        {recent.length > 0 && <section className="wrap"><h2 className="h2 mb-7">Recently viewed</h2><ProductGrid products={recent} row /></section>}
+      <ZipHero slides={banners} tints={panelColours(s.colorPrimary, s.colorAccent)} />
+      <div className="space-y-16 pt-12 md:space-y-24 md:pt-20">{sections.map((x) => <Section key={x.key} s={x} />)}
+        {recent.length > 0 && <section className="wrap"><h2 className="display mb-7 text-[2.6rem] leading-[0.95] md:text-6xl">Recently viewed</h2><ProductGrid products={recent} row /></section>}
       </div>
     </>
   );

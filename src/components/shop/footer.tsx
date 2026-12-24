@@ -12,7 +12,7 @@ export async function Footer() {
     ["Company", [["About", "/about"], ["Privacy policy", "/privacy"], ["Terms", "/terms"]]],
   ];
   return (
-    <footer className="on-ink mt-20 bg-ink text-white">
+    <footer className="on-ink mt-20 fabric text-white">
       <div className="wrap grid gap-10 py-12 md:py-16 lg:grid-cols-[1.3fr_2fr]">
         <div>
           <Logo className="mb-6 h-32 rounded-md p-2" />

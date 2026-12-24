@@ -36,7 +36,7 @@ async function main() {
   const image: Record<string, string> = {};
   let n = 0;
   for (const [sort, c] of catalogue.entries()) {
-    const cat = await db.category.create({ data: { name: c.name, description: c.description, slug: slugify(c.name), image: c.products[0].images[0], sort } });
+    const cat = await db.category.create({ data: { name: c.name, description: c.description, slug: slugify(c.name), image: c.products[c.cover].images[0], sort } });
     for (const [i, p] of c.products.entries()) {
       image[p.name] = p.images[0];
       await db.product.create({
@@ -57,9 +57,9 @@ async function main() {
 
   await db.banner.createMany({
     data: [
-      { title: "Laptop bags made for the daily commute", subtitle: "Padded, water-resistant and ready for work.", buttonText: "Shop laptop bags", link: "/shop?category=laptop-bags", image: pic("Anti Theft Laptop Backpack"), theme: "aqua", sort: 0 },
-      { title: "School bags that can take a full timetable", subtitle: "Backpacks and trolley bags for every class.", buttonText: "Shop school bags", link: "/shop?category=school-bags", image: pic("Nylon Printed School Bag"), theme: "light", sort: 1 },
-      { title: "Pack once and go", subtitle: "Duffles and trolley bags for work trips and weekends.", buttonText: "Shop travel bags", link: "/shop?category=travel-and-trolley-bags", image: pic("Travel Duffle Bag (Red)"), theme: "navy", sort: 2 },
+      { title: "Unzip your workday", subtitle: "Padded, water-resistant and ready for work.", buttonText: "Shop laptop bags", link: "/shop?category=laptop-bags", image: pic("Anti Theft Laptop Backpack"), theme: "aqua", sort: 0 },
+      { title: "Unzip the school run", subtitle: "Backpacks and trolley bags for every class.", buttonText: "Shop school bags", link: "/shop?category=school-bags", image: pic("Nylon Printed School Bag"), theme: "light", sort: 1 },
+      { title: "Unzip the weekend", subtitle: "Duffles and trolley bags for work trips and weekends.", buttonText: "Shop travel bags", link: "/shop?category=travel-and-trolley-bags", image: pic("Travel Duffle Bag (Red)"), theme: "navy", sort: 2 },
     ],
   });
   await db.homeSection.createMany({

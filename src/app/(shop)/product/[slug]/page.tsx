@@ -17,6 +17,7 @@ import { db } from "@/lib/db";
 import { date, inr } from "@/lib/format";
 import { cardInclude, getCompareIds, getLogoBags, getRecent, getWishlistIds, litresOf, toCard } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
+import { panelOf } from "@/lib/tint";
 
 type P = { params: Promise<{ slug: string }> };
 const load = (slug: string) => db.product.findFirst({ where: { slug, active: true }, include: { ...cardInclude, reviews: { include: { user: { select: { name: true } } }, orderBy: { createdAt: "desc" } } } });
@@ -47,7 +48,7 @@ export default async function ProductPage({ params }: P) {
         <Link href={`/shop?category=${p.categorySlug}`} className="inline-block py-1 hover:text-ink hover:underline">{p.category}</Link> <span aria-hidden className="mx-1">/</span> {p.name}
       </nav>
       <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-        <Gallery images={p.images} name={p.name} />
+        <Gallery key={p.id} slug={p.slug} panel={panelOf(p.id)} images={p.images} name={p.name} />
         <div>
           <h1 className="h1 mb-3">{p.name}</h1>
           {p.reviews > 0 ? <a href="#reviews" className="inline-block py-1"><Stars value={p.rating} count={p.reviews} /></a> : <a href="#reviews" className="link text-sm">Be the first to review</a>}

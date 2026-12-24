@@ -62,9 +62,15 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Q> 
   ].filter((c) => !!c);
 
   return (
-    <div className="wrap pt-8 md:pt-12">
-      <h1 className="h1">{q ? `Results for "${q}"` : cat ? cat.name : sale ? "On sale" : "Shop all"}</h1>
-      {cat?.description && !q && <p className="mt-3 max-w-xl text-lg text-soft">{cat.description}</p>}
+    <>
+    <div className="panel-4 relative overflow-hidden">
+      <div className="wrap relative flex min-h-44 flex-col justify-center py-8 md:min-h-64">
+      {cat?.image && !q && <img src={cat.image} alt="" className="cut absolute right-2 bottom-3 h-[84%] w-1/3 object-contain object-right md:right-10" />}
+      <h1 className="display on-panel max-w-[11ch] text-5xl leading-[0.92] md:text-8xl">{q ? `Results for "${q}"` : cat ? cat.name : sale ? "On sale" : "Shop all"}</h1>
+      {cat?.description && !q && <p className="on-panel mt-3 max-w-xl text-lg max-md:hidden">{cat.description}</p>}
+      </div>
+    </div>
+    <div className="wrap">
       <div className="mt-8 gap-10 lg:grid lg:grid-cols-[15rem_1fr]">
         <Filters values={base} categories={[{ name: "All categories", href: link({ category: "" }), on: !category }, ...cats.map((c) => ({ name: c.name, href: link({ category: c.slug }), on: c.slug === category, n: c._count.products }))]} />
         <div className="min-w-0">
@@ -86,5 +92,6 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Q> 
         </div>
       </div>
     </div>
+    </>
   );
 }

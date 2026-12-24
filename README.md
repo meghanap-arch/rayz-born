@@ -46,6 +46,7 @@ This deletes all orders, users and changes.
 | Default settings, products per page, page limits | `src/config/site.ts`                              |
 | Logo                                             | `public/logo.png` (all pages), `src/app/icon.png` (browser tab) |
 | Fonts, buttons, spacing                          | `src/app/globals.css`                             |
+| 3D view: bag thickness, back photos              | `src/config/three-d.ts`                           |
 | Starting products                                | `prisma/products.ts`                              |
 
 ## Folders
