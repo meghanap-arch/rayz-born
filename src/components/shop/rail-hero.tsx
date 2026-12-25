@@ -72,14 +72,14 @@ export function RailHero({ items, start }: { items: Hung[]; start: number }) {
       >
         {items.map((x, i) => (
           <li key={x.key} aria-hidden={i !== at} className="w-[17rem] shrink-0 snap-center sm:w-[19rem]" onClick={() => i !== at && go(i)}>
-            <div className="relative h-[clamp(16rem,42svh,22rem)] lg:h-[clamp(16rem,48svh,30rem)] origin-top" style={{ transform: "rotate(var(--swing, 0deg))" }}>
+            <div className="relative h-[clamp(16rem,42svh,22rem)] lg:h-[clamp(13rem,calc(100svh-20.5rem),30rem)] origin-top" style={{ transform: "rotate(var(--swing, 0deg))" }}>
               <Hook />
               <BagPhoto bag={x.bag} eager={Math.abs(i - start) < 3} sharp move="sway" range={0.45} zoom={1.2} className="pointer-events-none absolute inset-x-0 top-[7%] h-[92%]" photoClass="p-[4%]" />
             </div>
           </li>
         ))}
       </ul>
-      <div className="wrap relative flex flex-col items-center pt-4 pb-10 text-center lg:min-h-[13.5rem] lg:pb-8">
+      <div className="wrap relative flex flex-col items-center pt-4 pb-10 text-center lg:min-h-[13.5rem] lg:pt-2 lg:pb-7">
         <div key={now.key} aria-live="polite" className="said flex flex-col items-center">
           <h1 className="display on-panel text-[2.6rem] leading-none sm:text-6xl lg:text-[clamp(3rem,min(6vw,10svh),5.6rem)]">{now.title}</h1>
           <p className="on-panel mt-2 max-w-xl text-lg">{now.text}</p>

@@ -8,6 +8,9 @@ export const HAS_BACK_PHOTO = new Set([
   "laptop-backpack-bag-blue", "student-abacus-bag", "school-bag-for-boys-blue-and-orange",
 ]);
 
+/** Products whose photo background is not plain, so they stay as photos. They are left off the opening rail. */
+export const PHOTO_ONLY = new Set(["round-lunch-box-bag", "dori-backpack-bag-blue", "laptop-bag-backpack-for-men-and-women"]);
+
 export type Bag = { src: string; back?: string; depth: number };
 /** What the 3D view needs to know about a product */
 export const bagOf = (p: { slug: string; images: string[] }): Bag => ({ src: p.images[0], back: HAS_BACK_PHOTO.has(p.slug) ? p.images[1] : undefined, depth: thicknessOf(p.slug) });

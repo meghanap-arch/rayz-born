@@ -7,7 +7,7 @@ import { Hook } from "@/components/shop/hook";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { RailHero, type Hung } from "@/components/shop/rail-hero";
 import type { HomeSection } from "@/generated/prisma/client";
-import { bagOf } from "@/config/three-d";
+import { bagOf, PHOTO_ONLY } from "@/config/three-d";
 import { db } from "@/lib/db";
 import { inr } from "@/lib/format";
 import { cardInclude, getBagFor, getCategories, getLogoBags, getRecent, toCard } from "@/lib/products";
@@ -115,7 +115,7 @@ export default async function Home() {
   const more: Hung[] = [];
   for (const r of [...rows].reverse()) {
     const p = toCard(r);
-    if (cats.has(r.categoryId) || seen.has(p.images[0]) || p.images[0].endsWith(".svg")) continue;
+    if (PHOTO_ONLY.has(p.slug) || cats.has(r.categoryId) || seen.has(p.images[0]) || p.images[0].endsWith(".svg")) continue;
     cats.add(r.categoryId);
     more.push({ key: `p${p.id}`, title: p.name, text: `${p.category}, ${inr(p.price)}`, button: "See this bag", link: `/product/${p.slug}`, bag: bagOf(p) });
   }
