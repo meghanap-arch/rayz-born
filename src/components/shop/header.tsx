@@ -28,7 +28,7 @@ export async function Header() {
         <Link href="/" aria-label={`${s.brandName} home`}><Logo className="h-14" /></Link>
         <div className="ml-auto flex"><Link href="/search" className="icon-btn" aria-label="Search"><Search size={22} /></Link>{icons}</div>
       </header>
-      <header className="sticky top-0 z-30 hidden h-dvh flex-col overflow-y-auto border-r border-line bg-white px-4 pt-3 lg:flex">
+      <header className="sticky top-0 z-30 hidden h-dvh flex-col overflow-y-auto [scrollbar-width:thin] border-r border-line bg-white px-4 pt-3 lg:flex">
         <Link href="/" aria-label={`${s.brandName} home`} className="mb-3 self-center"><Logo className="h-[clamp(3.5rem,11svh,6rem)]" /></Link>
         <form action="/shop" role="search" className="relative mb-3">
           <Search size={18} className="pointer-events-none absolute top-3.5 left-3 text-soft" />
