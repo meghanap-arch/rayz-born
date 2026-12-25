@@ -33,8 +33,8 @@ export default async function Compare() {
       {/* Cards on phones, side by side columns from tablet up */}
       <ul className={`grid gap-6 ${["", "md:grid-cols-2", "md:grid-cols-2", "md:grid-cols-3", "md:grid-cols-4"][list.length]}`}>
         {list.map((p) => (
-          <li key={p.id} className="flex flex-col rounded-md border border-line p-4 md:row-span-9 md:grid md:grid-rows-subgrid">
-            <Link href={`/product/${p.slug}`}><span className="plate block w-full rounded-[3px] border-line p-1 lg:border"><BagPhoto bag={bagOf(p)} plain className="mx-auto aspect-square w-full max-md:max-h-56" /></span></Link>
+          <li key={p.id} className="flex flex-col rounded-none border border-line p-4 md:row-span-9 md:grid md:grid-rows-subgrid">
+            <Link href={`/product/${p.slug}`}><span className="plate block w-full rounded-none border-line p-1 lg:border"><BagPhoto bag={bagOf(p)} plain className="mx-auto aspect-square w-full max-md:max-h-56" /></span></Link>
             <h2 className="h3 mt-3 md:mt-0"><Link href={`/product/${p.slug}`} className="hover:underline">{p.name}</Link></h2>
             {facts.map(([label, get]) => <div key={label} className="border-t border-line py-2.5 max-md:mt-2 md:pt-3 md:pb-0"><p className="text-sm text-soft">{label}</p><div>{get(p)}</div></div>)}
             <div className="mt-3 grid gap-2 md:mt-0">

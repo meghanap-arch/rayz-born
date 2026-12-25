@@ -56,7 +56,7 @@ export function ActionForm({ action, children, className, resetOnDone, onDone }:
       }}
     >
       <Ctx.Provider value={{ errors, pending, clear }}>
-        {problem && <p role="alert" className="mb-4 rounded-[3px] border border-bad px-3 py-2.5 text-[0.95rem] font-medium text-bad">{problem}</p>}
+        {problem && <p role="alert" className="mb-4 rounded-none border border-bad px-3 py-2.5 text-[0.95rem] font-medium text-bad">{problem}</p>}
         {children}
       </Ctx.Provider>
     </form>

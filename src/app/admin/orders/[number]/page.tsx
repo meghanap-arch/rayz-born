@@ -20,7 +20,7 @@ export default async function Order({ params }: { params: Promise<{ number: stri
     <>
       <Title back="/admin/orders" action={<StatusTag value={o.status} />}>Order {o.number}</Title>
       {(next || o.paymentStatus === "Refund due") && (
-        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-md bg-mist p-4">
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-none bg-mist p-4">
           {unpaid && next && <p className="basis-full font-semibold">Waiting for the online payment. You can pack this order once it is paid.</p>}
           {next && !unpaid && <ActionButton action={advanceOrder.bind(null, o.id, next)} className="btn btn-main">Mark as {next.toLowerCase()}</ActionButton>}
           {next && <ActionButton action={advanceOrder.bind(null, o.id, "Cancelled")} confirm={`Cancel order ${o.number}? The stock goes back on sale.`} confirmLabel="Cancel order" className="btn btn-bad">Cancel order</ActionButton>}

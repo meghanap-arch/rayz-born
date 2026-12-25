@@ -32,7 +32,7 @@ export default async function Products({ searchParams }: { searchParams: Search 
               const isLow = p.variants.some((v) => v.stock <= lowAt);
               return (
                 <tr key={p.id}>
-                  <td data-label=""><div className="flex items-center gap-3"><img src={parseImages(p.images)[0] ?? "/images/placeholder.svg"} alt="" className="size-12 shrink-0 rounded-[3px] object-cover" /><Link href={`/admin/products/${p.id}`} className="font-semibold hover:underline">{p.name}</Link></div></td>
+                  <td data-label=""><div className="flex items-center gap-3"><img src={parseImages(p.images)[0] ?? "/images/placeholder.svg"} alt="" className="size-12 shrink-0 rounded-none object-cover" /><Link href={`/admin/products/${p.id}`} className="font-semibold hover:underline">{p.name}</Link></div></td>
                   <td data-label="Category"><span>{p.category.name}</span></td>
                   <td data-label="Price"><span>{inr(p.price)}{p.discount > 0 && <span className="text-sm text-soft"> ({p.discount}% off)</span>}</span></td>
                   <td data-label="Stock"><span>{stock} {isLow && <span className="tag border border-bad text-bad">Low</span>}</span></td>

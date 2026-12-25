@@ -1,5 +1,5 @@
 {
-  "name": "rayz-born",
+  "name": "rayz-born-option-2",
   "version": "1.0.0",
   "private": true,
   "engines": {
@@ -16,7 +16,7 @@
     "start:hosted": "npm run setup && next start"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/albert-sans": "^5.3.1",
     "@libsql/client": "^0.17.4",
     "@prisma/adapter-libsql": "^7.10.1",
     "@prisma/client": "^7.10.1",

@@ -24,7 +24,7 @@ export function AdminShell({ children, badges }: { children: React.ReactNode; ba
           const on = href === "/admin" ? path === href : path.startsWith(href);
           return (
             <li key={href}>
-              <Link href={href} onClick={close} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-[3px] px-3 ${on ? "bg-aqua font-semibold text-ink" : "text-white/85 hover:bg-white/10"}`}>
+              <Link href={href} onClick={close} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-none px-3 ${on ? "bg-aqua font-semibold text-ink" : "text-soft hover:bg-mist hover:text-ink"}`}>
                 <Icon size={19} /> <span className="flex-1">{label}</span>
                 {badges[href] > 0 && <span className={`rounded-full px-2 text-sm font-bold ${on ? "bg-ink text-white" : "bg-aqua text-ink"}`}>{badges[href]}</span>}
               </Link>
@@ -32,29 +32,37 @@ export function AdminShell({ children, badges }: { children: React.ReactNode; ba
           );
         })}
       </ul>
-      <div className="mt-auto space-y-1 border-t border-white/20 pt-3">
-        <Link href="/" className="flex min-h-11 items-center gap-3 px-3 text-white/85 hover:text-white"><Store size={19} /> View shop</Link>
-        <ActionButton action={logout} className="flex min-h-11 w-full items-center gap-3 px-3 text-white/85 hover:text-white"><LogOut size={19} /> Log out</ActionButton>
+      <div className="mt-auto space-y-1 border-t border-line pt-3">
+        <Link href="/" className="flex min-h-11 items-center gap-3 px-3 text-soft hover:text-ink"><Store size={19} /> View shop</Link>
+        <ActionButton action={logout} className="flex min-h-11 w-full items-center gap-3 px-3 text-soft hover:text-ink"><LogOut size={19} /> Log out</ActionButton>
       </div>
     </nav>
   );
   return (
-    <div className="lg:grid lg:grid-cols-[15rem_1fr]">
-      <aside className="on-ink sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-ink p-4 text-white lg:flex">
-        <Link href="/admin" className="mb-6 flex items-center gap-3 px-3 pt-2"><Logo className="h-14 rounded-[3px]" /><span className="font-bold">Admin</span></Link>
-        {nav}
-      </aside>
-      <header className="on-ink sticky top-0 z-30 flex h-16 items-center gap-3 bg-ink px-4 text-white lg:hidden">
-        <button type="button" aria-label="Open menu" className="flex size-11 items-center justify-center" onClick={() => menu.current?.showModal()}><Menu size={24} /></button>
-        <Link href="/admin" className="flex items-center gap-3"><Logo className="h-11 rounded-[3px]" /><span className="font-bold">Admin</span></Link>
+    <div className="min-h-dvh bg-[#f4f6f8]">
+      <header className="sticky top-0 z-30 border-b border-line bg-white">
+        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-3 px-4 md:px-8">
+          <button type="button" aria-label="Open menu" className="icon-btn -ml-2 xl:hidden" onClick={() => menu.current?.showModal()}><Menu size={24} /></button>
+          <Link href="/admin" className="flex items-center gap-3"><Logo className="h-12" /><span className="font-semibold">Admin</span></Link>
+          <nav aria-label="Admin" className="ml-3 hidden flex-1 xl:block">
+            <ul className="flex">
+              {links.map(([href, label]) => {
+                const on = href === "/admin" ? path === href : path.startsWith(href);
+                return <li key={href}><Link href={href} aria-current={on ? "page" : undefined} className={`flex h-16 items-center gap-1.5 border-b-[3px] px-2.5 text-[0.95rem] ${on ? "border-ink font-semibold" : "border-transparent text-soft hover:text-ink"}`}>{label}{badges[href] > 0 && <span className="rounded-full bg-aqua px-1.5 text-xs font-bold text-ink">{badges[href]}</span>}</Link></li>;
+              })}
+            </ul>
+          </nav>
+          <Link href="/" className="btn btn-sm ml-auto whitespace-nowrap hover:bg-mist"><Store size={18} /> View shop</Link>
+          <ActionButton action={logout} className="btn btn-sm whitespace-nowrap hover:bg-mist max-xl:hidden"><LogOut size={18} /> Log out</ActionButton>
+        </div>
       </header>
-      <dialog ref={menu} aria-label="Admin menu" onClick={(e) => e.target === menu.current && close()} className="slide-in on-ink m-0 h-dvh max-h-none w-[min(19rem,86vw)] max-w-none bg-ink text-white">
+      <dialog ref={menu} aria-label="Admin menu" onClick={(e) => e.target === menu.current && close()} className="slide-in m-0 h-dvh max-h-none w-[min(19rem,86vw)] max-w-none bg-white">
         <div className="flex min-h-full flex-col p-4">
-          <div className="mb-4 flex items-center justify-between"><span className="flex items-center gap-3 px-3"><Logo className="h-11 rounded-[3px]" /><span className="font-bold">Admin</span></span><button type="button" aria-label="Close menu" className="flex size-11 items-center justify-center" onClick={close}><X size={24} /></button></div>
+          <div className="mb-4 flex items-center justify-between"><Logo className="h-12" /><button type="button" aria-label="Close menu" className="icon-btn" onClick={close}><X size={24} /></button></div>
           {nav}
         </div>
       </dialog>
-      <main className="min-w-0 px-4 py-6 md:px-8 md:py-8"><div className="mx-auto max-w-6xl">{children}</div></main>
+      <main className="min-w-0 px-4 py-6 md:px-8 md:py-10"><div className="mx-auto max-w-[84rem]">{children}</div></main>
     </div>
   );
 }

@@ -18,7 +18,7 @@ export function PackBag({ litres, laptop }: { litres: number; laptop: boolean })
   const say = count === 0 ? "Tap what you carry and see if it fits." : used > litres ? "Too much for this bag. Take something out, or pick a bigger one." : pct >= 85 ? "That is about full." : pct >= 50 ? "Fits well, with some room left." : "Plenty of room left.";
   const top = 172 - (pct / 100) * 128;
   return (
-    <section className="mt-20 rounded-md bg-mist p-5 md:p-10">
+    <section className="mt-20 rounded-none bg-mist p-5 md:p-10">
       <div className="grid items-center gap-8 md:grid-cols-[17rem_1fr] md:gap-14">
         <div className="max-md:sticky max-md:top-16 max-md:z-10 max-md:-mx-5 max-md:flex max-md:items-center max-md:gap-4 max-md:bg-mist max-md:px-5 max-md:py-3 md:text-center">
           <svg viewBox="0 0 160 190" className="h-24 shrink-0 md:mx-auto md:h-52" role="img" aria-label={`Bag ${pct}% full`}>
@@ -43,7 +43,7 @@ export function PackBag({ litres, laptop }: { litres: number; laptop: boolean })
             {list.map(([t]) => {
               const c = n[t] ?? 0;
               return (
-                <li key={t} className={`flex items-center justify-between rounded-[3px] pl-3 ${c ? "bg-aqua" : "bg-white"}`}>
+                <li key={t} className={`flex items-center justify-between rounded-none pl-3 ${c ? "bg-aqua" : "bg-white"}`}>
                   <span className={c ? "font-semibold" : ""}>{t}</span>
                   <span className="flex items-center">
                     <button type="button" className="flex size-11 items-center justify-center disabled:opacity-25" disabled={!c} aria-label={`Take out: ${t}`} onClick={() => setN({ ...n, [t]: c - 1 })}><Minus size={17} /></button>

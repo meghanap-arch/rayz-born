@@ -15,7 +15,7 @@ export function CouponBox({ coupon }: { coupon: { code: string; error?: string }
   if (coupon)
     return (
       <div>
-        <div className="flex items-center justify-between gap-3 rounded-[3px] bg-white px-3 py-1.5">
+        <div className="flex items-center justify-between gap-3 rounded-none bg-white px-3 py-1.5">
           <p><span className="font-bold">{coupon.code}</span> {coupon.error ? "not used" : "applied"}</p>
           <ActionButton action={removeCoupon} className="px-2 py-2 text-sm font-semibold underline">Remove</ActionButton>
         </div>

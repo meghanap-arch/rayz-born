@@ -57,16 +57,16 @@ async function main() {
 
   await db.banner.createMany({
     data: [
-      { title: "Unzip your workday", subtitle: "Padded, water-resistant and ready for work.", buttonText: "Shop laptop bags", link: "/shop?category=laptop-bags", image: pic("Anti Theft Laptop Backpack"), theme: "aqua", sort: 0 },
-      { title: "Unzip the school run", subtitle: "Backpacks and trolley bags for every class.", buttonText: "Shop school bags", link: "/shop?category=school-bags", image: pic("Nylon Printed School Bag"), theme: "light", sort: 1 },
-      { title: "Unzip the weekend", subtitle: "Duffles and trolley bags for work trips and weekends.", buttonText: "Shop travel bags", link: "/shop?category=travel-and-trolley-bags", image: pic("Travel Duffle Bag (Red)"), theme: "navy", sort: 2 },
+      { title: "The one for work", subtitle: "Padded, water-resistant and ready for work.", buttonText: "Shop laptop bags", link: "/shop?category=laptop-bags", image: pic("Anti Theft Laptop Backpack"), theme: "aqua", sort: 0 },
+      { title: "The one for school", subtitle: "Backpacks and trolley bags for every class.", buttonText: "Shop school bags", link: "/shop?category=school-bags", image: pic("Nylon Printed School Bag"), theme: "light", sort: 1 },
+      { title: "The one for the weekend", subtitle: "Duffles and trolley bags for work trips and weekends.", buttonText: "Shop travel bags", link: "/shop?category=travel-and-trolley-bags", image: pic("Travel Duffle Bag (Red)"), theme: "navy", sort: 2 },
     ],
   });
   await db.homeSection.createMany({
     data: [
-      { key: "categories", title: "Shop by category", sort: 0 },
+      { key: "categories", title: "Every kind of bag", sort: 0 },
       { key: "tools", title: "See your logo on a bag", subtitle: "Add your logo, place it on a real bag, and ask for a price.", sort: 1 },
-      { key: "new", title: "New arrivals", buttonText: "See all products", link: "/shop", sort: 2 },
+      { key: "new", title: "Just hung up", buttonText: "See all products", link: "/shop", sort: 2 },
       // Off until there is a real offer. Turn it on in Admin > Homepage.
       { key: "offer", title: "Offer heading", subtitle: "Describe the offer here.", buttonText: "Shop the offer", link: "/shop?sale=1", enabled: false, sort: 3 },
       { key: "sale", title: "On sale now", buttonText: "See all offers", link: "/shop?sale=1", sort: 4 },

@@ -21,7 +21,7 @@ export default async function Homepage() {
           <thead><tr><th>Banner</th><th>Position</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>{banners.map((b) => (
             <tr key={b.id}>
-              <td data-label=""><div className="flex items-center gap-3"><img src={b.image || "/images/placeholder.svg"} alt="" className={`h-14 w-20 shrink-0 rounded-[3px] object-contain ${b.theme === "navy" ? "bg-ink" : b.theme === "light" ? "bg-mist" : "bg-aqua"}`} /><span className="font-semibold">{b.title}</span></div></td>
+              <td data-label=""><div className="flex items-center gap-3"><img src={b.image || "/images/placeholder.svg"} alt="" className={`h-14 w-20 shrink-0 rounded-none object-contain ${b.theme === "navy" ? "bg-ink" : b.theme === "light" ? "bg-mist" : "bg-aqua"}`} /><span className="font-semibold">{b.title}</span></div></td>
               <td data-label="Position"><span>{b.sort}</span></td>
               <td data-label="Status"><On on={b.active} /></td>
               <td data-label=""><div className="flex gap-2 lg:justify-end"><Link href={`/admin/homepage/banner/${b.id}`} className="btn btn-sm btn-line">Edit</Link><ActionButton action={deleteBanner.bind(null, b.id)} confirm={`Delete the banner "${b.title}"?`} confirmLabel="Delete banner" className="btn btn-sm text-bad hover:bg-mist">Delete</ActionButton></div></td>

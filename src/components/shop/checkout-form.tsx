@@ -6,7 +6,7 @@ import { ActionForm, Check, FieldError, Submit, TextArea } from "@/components/fo
 import { inr } from "@/lib/format";
 import { AddressFields, type AddressValues } from "./address-fields";
 
-const box = "flex cursor-pointer items-start gap-3 rounded-md border p-4 has-checked:border-ink has-checked:bg-mist border-line";
+const box = "flex cursor-pointer items-start gap-3 rounded-none border p-4 has-checked:border-ink has-checked:bg-mist border-line";
 
 export function CheckoutForm({ addresses, user, total }: { addresses: (AddressValues & { id: number; isDefault: boolean })[]; user: { name: string; phone: string }; total: number }) {
   const [addr, setAddr] = useState(addresses[0] ? String(addresses[0].id) : "new");

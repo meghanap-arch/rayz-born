@@ -14,7 +14,7 @@ export function ReviewForm({ productId, review }: { productId: number; review?: 
         <legend className="label">Your rating</legend>
         <div className="-ml-2 flex">
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="flex size-11 cursor-pointer items-center justify-center rounded-[3px] has-focus-visible:outline-3 has-focus-visible:outline-ink">
+            <label key={n} className="flex size-11 cursor-pointer items-center justify-center rounded-none has-focus-visible:outline-3 has-focus-visible:outline-ink">
               <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" aria-label={`${n} star${n > 1 ? "s" : ""}`} />
               <Star size={28} strokeWidth={1.5} className={n <= rating ? "fill-ink" : "text-soft"} />
             </label>

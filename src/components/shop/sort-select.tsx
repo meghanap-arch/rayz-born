@@ -9,8 +9,8 @@ export function SortSelect({ value }: { value: string }) {
   const [shown, setShown] = useOptimistic(value);
   return (
     <label className="flex items-center gap-3 text-sm font-semibold">
-      <span className="whitespace-nowrap">Sort by</span>
-      <select className="input w-auto" value={shown} onChange={(e) => {
+      <span className="whitespace-nowrap max-sm:sr-only">Sort by</span>
+      <select className="input w-auto max-sm:max-w-[11rem]" value={shown} onChange={(e) => {
         const p = new URLSearchParams(params);
         p.set("sort", e.target.value);
         p.delete("page");

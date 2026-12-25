@@ -23,9 +23,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const reviewable = o.status === "Delivered" ? o.items.filter((i) => i.product?.active) : [];
   return (
     <>
-      {(await searchParams).new && open && !unpaid && <div role="status" className="mb-8 rounded-md bg-aqua p-5"><p className="display text-3xl">Thank you, your order is placed</p><p className="mt-1">You can follow it on this page.</p></div>}
+      {(await searchParams).new && open && !unpaid && <div role="status" className="mb-8 rounded-none bg-aqua p-5"><p className="display text-3xl">Thank you, your order is placed</p><p className="mt-1">You can follow it on this page.</p></div>}
       <div className="mb-7 flex flex-wrap items-center gap-4"><h1 className="h1">Order {o.number}</h1><StatusTag value={o.status} /></div>
-      {unpaid && <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-md border border-ink p-5"><p className="font-semibold">Payment is still pending. We will pack your order once it is paid.</p><Link href={`/checkout/pay/${o.number}`} className="btn btn-main">Pay now</Link></div>}
+      {unpaid && <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-none border border-ink p-5"><p className="font-semibold">Payment is still pending. We will pack your order once it is paid.</p><Link href={`/checkout/pay/${o.number}`} className="btn btn-main">Pay now</Link></div>}
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-8">
           <section className="panel"><h2 className="h3 mb-5">Tracking</h2><Timeline status={o.status} events={o.events} />{open && <p className="mt-5 text-soft">Estimated delivery by {date(new Date(+o.createdAt + DELIVERY_DAYS * 864e5))}.</p>}</section>
@@ -34,7 +34,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           </section>
         </div>
         <div className="space-y-6">
-          <section className="rounded-md bg-mist p-5"><Totals {...o} /></section>
+          <section className="rounded-none bg-mist p-5"><Totals {...o} /></section>
           <section><h2 className="mb-1 font-bold">Payment</h2><p>{o.paymentMethod === "COD" ? "Cash on Delivery" : "Online (demo)"} <StatusTag value={o.paymentStatus} /></p></section>
           <section><h2 className="mb-1 font-bold">Delivering to</h2><p>{o.shipName}<br />{o.shipLine1}{o.shipLine2 && `, ${o.shipLine2}`}<br />{o.shipCity}, {o.shipState} {o.shipPincode}<br />{o.shipPhone}</p></section>
           {o.note && <section><h2 className="mb-1 font-bold">Order note</h2><p className="break-words whitespace-pre-line">{o.note}</p></section>}
