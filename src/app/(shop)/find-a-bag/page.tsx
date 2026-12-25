@@ -42,7 +42,7 @@ export default async function FindABag({ searchParams }: { searchParams: Promise
       <div className="wrap max-w-3xl pt-10 text-center md:pt-16">
         <div className="mx-auto mb-8 flex w-40 gap-2" role="img" aria-label={`Question ${shown} of ${total}`}>{Array.from({ length: total }, (_, i) => <span key={i} className={`h-2 flex-1 rounded-full ${i < shown ? "bg-ink" : "bg-line"}`} />)}</div>
         <h1 className="display text-5xl md:text-7xl">{ask.q}</h1>
-        <ul className="mt-10 grid grid-cols-2 gap-3 md:gap-4">{ask.options.map((o) => <li key={o.label}><Link href={o.href} className="flex min-h-24 items-center justify-center rounded-md bg-mist p-4 text-xl font-bold hover:bg-aqua md:min-h-28 md:text-2xl">{o.label}</Link></li>)}</ul>
+        <ul className="mt-10 grid grid-cols-2 gap-3 md:gap-4">{ask.options.map((o) => <li key={o.label}><Link href={o.href} className="flex min-h-24 items-center justify-center rounded-2xl bg-mist p-4 text-xl font-bold hover:bg-aqua md:min-h-28 md:text-2xl">{o.label}</Link></li>)}</ul>
         {step > 1 && <p className="mt-6"><Link href={back} className="link inline-block py-2">Go back</Link></p>}
       </div>
     );

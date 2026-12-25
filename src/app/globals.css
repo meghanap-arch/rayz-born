@@ -1,17 +1,17 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/bricolage-grotesque/wdth.css";
 
 /* Brand colours come from the admin settings (see src/app/layout.tsx).
    Everything else is mixed from those two, so changing them recolours the site. */
 @theme inline {
-  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
   --color-ink: var(--brand-ink);
   --color-aqua: var(--brand-aqua);
   --color-deep: color-mix(in oklab, var(--brand-ink) 88%, black);
   --color-mist: color-mix(in oklab, var(--brand-aqua) 24%, white);
   --color-line: color-mix(in oklab, var(--brand-ink) 16%, white);
   --color-soft: color-mix(in oklab, var(--brand-ink) 76%, white);
-  --color-thread: #f2542d; /* keep the same as THREAD in src/lib/tint.ts */
+  --color-tape: #ffd23f; /* the tape measure */
   --color-bad: #b3261e;
   --color-good: #1c6b52;
 }
@@ -34,55 +34,47 @@
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10; }
-  /* Headings use the condensed width of the same typeface, echoing the logo lettering */
-  .display, .h1, .h2 { font-stretch: 78%; font-weight: 750; line-height: 1.04; letter-spacing: -0.012em; }
+  /* Chunky, slightly narrow headings, like lettering cut out of cloth */
+  .display, .h1, .h2 { font-weight: 760; font-stretch: 88%; line-height: 1; letter-spacing: -0.025em; }
   .h1 { @apply text-[2.5rem] md:text-[3.25rem]; }
   .h2 { @apply text-[1.9rem] md:text-[2.4rem]; }
-  .h3 { font-stretch: 88%; @apply text-xl leading-tight font-bold; }
+  .h3 { @apply text-xl leading-tight font-semibold; letter-spacing: -0.015em; }
 
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] px-5 py-2.5 text-center text-[0.95rem] leading-tight font-semibold transition-colors disabled:opacity-50; }
-  .btn-main { @apply bg-ink text-white hover:bg-deep; }
-  .btn-aqua { @apply bg-aqua text-ink hover:bg-white; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center text-[0.95rem] leading-tight font-semibold transition-colors disabled:opacity-50; }
+  .btn-main { @apply bg-ink text-white hover:bg-tape hover:text-ink; }
+  .btn-aqua { @apply bg-tape text-ink hover:bg-white; }
   .btn-line { @apply border border-ink bg-transparent text-ink hover:bg-ink hover:text-white; }
   .btn-bad { @apply border border-bad text-bad hover:bg-bad hover:text-white; }
   .btn-sm { @apply min-h-10 px-3.5 py-2 text-sm; }
-  .icon-btn { @apply inline-flex size-11 items-center justify-center rounded-[3px] hover:bg-mist; }
+  .icon-btn { @apply inline-flex size-11 items-center justify-center rounded-full hover:bg-mist; }
   .link { @apply font-semibold underline decoration-aqua decoration-[3px] underline-offset-4 hover:decoration-ink; }
 
   .label { @apply mb-1.5 block text-sm font-semibold; }
-  .input { @apply block min-h-11 w-full rounded-[3px] border border-line bg-white px-3 py-2 text-base text-ink placeholder:text-soft/70; border-color: color-mix(in oklab, var(--brand-ink) 45%, white); }
+  .input { @apply block min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 text-base text-ink placeholder:text-soft/70; border-color: color-mix(in oklab, var(--brand-ink) 45%, white); }
   .input[aria-invalid="true"] { @apply border-bad; }
   .hint { @apply mt-1 text-sm text-soft; }
   .error { @apply mt-1 text-sm font-medium text-bad; }
-  .panel { @apply rounded-md border border-line bg-white p-4 md:p-6; }
+  .panel { @apply rounded-2xl border border-line bg-white p-4 md:p-6; }
 
-  .tag { @apply inline-flex items-center rounded-[3px] px-2 py-0.5 text-[0.8rem] font-semibold whitespace-nowrap; }
+  .tag { @apply inline-flex items-center rounded-lg px-2 py-0.5 text-[0.8rem] font-semibold whitespace-nowrap; }
 
   /* White frame behind product photos. The white is a picture, because dark mode browsers
      recolour plain white but leave pictures alone, so the photo and its frame always match. */
   .plate { background: #fff url("/white.png"); }
 
-  /* Colour panels. The bag photo is multiplied onto the panel, so its white background disappears. */
+  /* The bag photo is multiplied onto the mat, so its white background disappears. */
   /* text painted with a picture of the ink colour, so phones that force dark mode cannot fade it */
   .on-panel { color: transparent; background: var(--ink-tint); -webkit-background-clip: text; background-clip: text; padding-bottom: 0.08em; }
   @media (forced-colors: active) { .on-panel { color: CanvasText; background: none; } }
-  .panel-1 { background: var(--brand-aqua) var(--tint-1); }
-  .panel-2 { background: #fcd6cd var(--tint-2); }
-  .panel-3 { background: #d9dade var(--tint-3); }
-  .panel-4 { background: #dcf2f1 var(--tint-4); }
+  /* The cutting mat: brand aqua with a printed grid. The base is a picture, so photo and mat always match. */
+  .mat { background: repeating-linear-gradient(90deg, rgb(42 49 66 / 0.2) 0 1px, transparent 1px 100px), repeating-linear-gradient(rgb(42 49 66 / 0.2) 0 1px, transparent 1px 100px), repeating-linear-gradient(90deg, rgb(42 49 66 / 0.08) 0 1px, transparent 1px 20px), repeating-linear-gradient(rgb(42 49 66 / 0.08) 0 1px, transparent 1px 20px), var(--brand-aqua) var(--mat-tint); }
+  .paper { background: #eef7f6 url("/tint/eef7f6"); }
+  /* Tape measure: 10 pixels to a small mark, 50 to a long one */
+  .tape { background: repeating-linear-gradient(90deg, var(--brand-ink) 0 1.5px, transparent 1.5px 50px) 0 0 / 100% 70% no-repeat, repeating-linear-gradient(90deg, var(--brand-ink) 0 1px, transparent 1px 10px) 0 0 / 100% 38% no-repeat, var(--color-tape) url("/tint/ffd23f"); }
+  /* A paper pattern piece with its dashed cutting line */
+  .piece { position: relative; background: #fff; }
+  .piece::after { content: ""; position: absolute; inset: 9px; border: 2px dashed color-mix(in oklab, var(--brand-ink) 45%, white); border-radius: inherit; pointer-events: none; }
   .cut { mix-blend-mode: multiply; filter: brightness(1.05) contrast(1.05); }
-
-  /* Woven navy cloth */
-  .fabric { background-color: var(--brand-ink); background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.045) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 5px); }
-
-  /* A line of stitching just inside the edge */
-  .stitch { position: relative; }
-  .stitch::after { content: ""; position: absolute; inset: 10px; border: 2px dashed currentColor; border-radius: 4px; opacity: 0.55; pointer-events: none; }
-  .stitch-thread::after { border-color: var(--color-thread); opacity: 1; }
-
-  .swing { transform-origin: 50% 0; }
-  .swing-card { clip-path: polygon(22% 0, 78% 0, 100% 16px, 100% 100%, 0 100%, 0 16px); position: relative; }
-  .swing-card::before { content: ""; position: absolute; top: 6px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 99px; background: #fff; }
 
   /* Swipe row: used by sliders on small screens */
   .swipe { @apply relative flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain; scrollbar-width: none; }
@@ -96,7 +88,7 @@
   @media (max-width: 1199px) {
     .rtable, .rtable tbody { display: block; }
     .rtable thead { display: none; }
-    .rtable tr { @apply mb-3 block rounded-md border border-line bg-white p-3; }
+    .rtable tr { @apply mb-3 block rounded-2xl border border-line bg-white p-3; }
     .rtable td { @apply flex items-center justify-between gap-4 border-0 px-0 py-1.5 text-right; }
     .rtable td > * { min-width: 0; overflow-wrap: anywhere; }
     .rtable td::before { content: attr(data-label); @apply shrink-0 text-left text-sm text-soft; }
@@ -107,12 +99,8 @@
 
 .slide-in { animation: slide-in 0.22s ease-out; }
 @keyframes slide-in { from { transform: translateX(-100%); } }
-@media (hover: hover) {
-  .group:hover .swing { animation: swing 0.9s ease-in-out; }
-}
-@keyframes swing { 20% { transform: rotate(9deg); } 45% { transform: rotate(-6deg); } 70% { transform: rotate(3deg); } }
-.hero-text { animation: hero-text 0.45s ease-out; }
-@keyframes hero-text { from { transform: translateX(-18px); opacity: 0; } }
+.said { animation: said 0.4s ease-out; }
+@keyframes said { from { opacity: 0; transform: translateY(10px); } }
 .toast-in { animation: toast-in 0.2s ease-out; }
 @keyframes toast-in { from { transform: translateY(12px); opacity: 0; } }
 .skeleton { background: var(--color-mist); animation: pulse 1.4s ease-in-out infinite alternate; }

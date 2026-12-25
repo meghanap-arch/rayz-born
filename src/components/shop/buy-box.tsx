@@ -52,7 +52,7 @@ export function BuyBox({ p, lowAt, onAdded, buyNow }: { p: CardProduct; lowAt: n
           <div className="flex flex-wrap gap-2">
             {p.variants.map((x) => (
               <button key={x.id} type="button" aria-pressed={x.id === v.id} onClick={() => { setVid(x.id); setQty(1); }}
-                className={`min-h-11 rounded-[3px] border px-4 text-[0.95rem] font-medium ${x.id === v.id ? "border-ink bg-aqua" : "border-line hover:border-ink"} ${x.stock < 1 ? "text-soft line-through" : ""}`}>
+                className={`min-h-11 rounded-2xl border px-4 text-[0.95rem] font-medium ${x.id === v.id ? "border-ink bg-aqua" : "border-line hover:border-ink"} ${x.stock < 1 ? "text-soft line-through" : ""}`}>
                 {x.name}
               </button>
             ))}
@@ -63,7 +63,7 @@ export function BuyBox({ p, lowAt, onAdded, buyNow }: { p: CardProduct; lowAt: n
         {v.stock < 1 ? "Out of stock" : v.stock <= lowAt ? `Only ${v.stock} left` : "In stock"}
       </p>
       <div ref={buttons} className="flex flex-wrap gap-3">
-        <div className="flex items-center rounded-[3px] border border-ink" role="group" aria-label="Quantity">
+        <div className="flex items-center rounded-2xl border border-ink" role="group" aria-label="Quantity">
           <button type="button" className="flex size-11 items-center justify-center disabled:opacity-35" aria-label="Lower quantity" disabled={q <= 1} onClick={() => setQty(q - 1)}><Minus size={18} /></button>
           <span className="w-8 text-center font-semibold" aria-live="polite">{q}</span>
           <button type="button" className="flex size-11 items-center justify-center disabled:opacity-35" aria-label="Raise quantity" disabled={q >= max} onClick={() => setQty(q + 1)}><Plus size={18} /></button>

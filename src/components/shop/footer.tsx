@@ -12,23 +12,24 @@ export async function Footer() {
     ["Company", [["About", "/about"], ["Privacy policy", "/privacy"], ["Terms", "/terms"]]],
   ];
   return (
-    <footer className="on-ink mt-20 fabric text-white">
+    <footer className="on-ink bg-ink text-white">
+      {s.announcement && <p className="bg-tape px-4 py-3 text-center font-semibold text-ink">{s.announcement}</p>}
       <div className="wrap grid gap-10 py-12 md:py-16 lg:grid-cols-[1.3fr_2fr]">
         <div>
-          <Logo className="mb-6 h-32 rounded-md p-2" />
+          <Logo className="mb-6 h-32 rounded-2xl p-2" />
           <address className="space-y-1 text-white/85 not-italic">
             <p>{s.address}</p>
             {s.hours && <p>{s.hours}</p>}
-            <p><a href={`tel:${s.phone.replace(/\s/g, "")}`} className="inline-block py-1 hover:text-aqua">{s.phone}</a></p>
-            {s.email && <p><a href={`mailto:${s.email}`} className="inline-block py-1 break-all hover:text-aqua">{s.email}</a></p>}
+            <p><a href={`tel:${s.phone.replace(/\s/g, "")}`} className="inline-block py-1 hover:text-tape">{s.phone}</a></p>
+            {s.email && <p><a href={`mailto:${s.email}`} className="inline-block py-1 break-all hover:text-tape">{s.email}</a></p>}
           </address>
-          {social.length > 0 && <p className="mt-4 flex gap-5">{social.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" className="py-1 font-semibold text-aqua hover:underline">{n}</a>)}</p>}
+          {social.length > 0 && <p className="mt-4 flex gap-5">{social.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" className="py-1 font-semibold text-tape hover:underline">{n}</a>)}</p>}
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           {cols.map(([title, links]) => (
             <nav key={title} aria-label={title}>
-              <h2 className="mb-3 font-bold text-aqua">{title}</h2>
-              <ul>{links.map(([l, h]) => <li key={l}><Link href={h} className="inline-block py-1.5 text-white/85 hover:text-aqua">{l}</Link></li>)}</ul>
+              <h2 className="mb-3 font-bold text-tape">{title}</h2>
+              <ul>{links.map(([l, h]) => <li key={l}><Link href={h} className="inline-block py-1.5 text-white/85 hover:text-tape">{l}</Link></li>)}</ul>
             </nav>
           ))}
         </div>

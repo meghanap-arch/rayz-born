@@ -15,7 +15,7 @@ export function VariantEditor({ value }: { value: { id: number; name: string; pr
       <input type="hidden" name="variants" value={JSON.stringify(rows.map(({ id, name, priceDelta, stock }) => ({ id, name, priceDelta, stock })))} />
       <ul className="space-y-3">
         {rows.map((r, i) => (
-          <li key={r.key} className="grid grid-cols-2 items-end gap-3 rounded-md bg-mist p-3 sm:grid-cols-[1fr_8rem_7rem_auto]">
+          <li key={r.key} className="grid grid-cols-2 items-end gap-3 rounded-2xl bg-mist p-3 sm:grid-cols-[1fr_8rem_7rem_auto]">
             <label className="text-sm font-semibold max-sm:col-span-2">Name<input className="input mt-1 font-normal" value={r.name} onChange={(e) => set(r.key, { name: e.target.value })} /></label>
             <label className="text-sm font-semibold">Extra price ₹<input className="input mt-1 font-normal" type="number" step="1" value={r.priceDelta} onChange={(e) => set(r.key, { priceDelta: e.target.value })} /></label>
             <label className="text-sm font-semibold">Stock<input className="input mt-1 font-normal" type="number" min="0" step="1" value={r.stock} onChange={(e) => set(r.key, { stock: e.target.value })} /></label>

@@ -12,14 +12,12 @@ export function AccountNav() {
   return (
     <>
       {path !== "/account" && <Link href={path.split("/").length > 3 ? path.split("/").slice(0, 3).join("/") : "/account"} className="mb-4 inline-flex min-h-11 items-center gap-1 font-semibold lg:hidden"><ChevronLeft size={20} /> Back</Link>}
-      <nav aria-label="Account" className="hidden lg:block">
-        <ul>
-          {links.map(([h, l]) => {
-            const on = h === "/account" ? path === h : path.startsWith(h);
-            return <li key={h}><Link href={h} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center border-l-[3px] pl-4 ${on ? "border-aqua font-bold" : "border-line text-soft hover:text-ink"}`}>{l}</Link></li>;
-          })}
-        </ul>
-        <ActionButton action={logout} className="btn btn-sm btn-line mt-5">Log out</ActionButton>
+      <nav aria-label="Account" className="mb-5 hidden flex-wrap items-center gap-2 lg:flex">
+        {links.map(([h, l]) => {
+          const on = h === "/account" ? path === h : path.startsWith(h);
+          return <Link key={h} href={h} aria-current={on ? "page" : undefined} className={`flex min-h-11 items-center rounded-full border px-3.5 text-[0.95rem] font-semibold ${on ? "border-ink bg-tape" : "border-line bg-white hover:border-ink"}`}>{l}</Link>;
+        })}
+        <ActionButton action={logout} className="min-h-11 px-3 font-semibold hover:underline">Log out</ActionButton>
       </nav>
     </>
   );

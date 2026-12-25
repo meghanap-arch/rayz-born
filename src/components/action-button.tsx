@@ -36,7 +36,7 @@ export function ActionButton({ action, children, className = "btn btn-line", con
         {children}
       </button>
       {confirm && (
-        <dialog ref={dialog} className="w-[min(26rem,calc(100vw-2rem))] rounded-md bg-white p-6 text-left font-normal text-ink">
+        <dialog ref={dialog} className="w-[min(26rem,calc(100vw-2rem))] rounded-2xl bg-white p-6 text-left font-normal text-ink">
           <p className="mb-5 text-lg whitespace-normal">{confirm}</p>
           <div className="flex flex-wrap justify-end gap-3">
             <button type="button" className="btn btn-line" onClick={() => dialog.current?.close()}>Go back</button>

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: rayz-born
+    name: rayz-born-option-3
     runtime: node
     plan: free
     region: singapore

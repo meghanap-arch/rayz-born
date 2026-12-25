@@ -42,7 +42,7 @@ export function ForgotForm() {
         <Submit busy="Checking" className={full}>Get reset link</Submit>
       </ActionForm>
       {sent && (
-        <div role="status" className="mt-6 rounded-md bg-mist p-4">
+        <div role="status" className="mt-6 rounded-2xl bg-mist p-4">
           <p>{sent.message}</p>
           {sent.link && <p className="mt-3">Demo only: this link would normally arrive by email. <Link href={sent.link} className="link">Reset my password</Link></p>}
         </div>

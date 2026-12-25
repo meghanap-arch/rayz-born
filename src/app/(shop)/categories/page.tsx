@@ -13,7 +13,7 @@ export default async function Categories() {
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {cats.map(async (c) => (
           <li key={c.id}>
-            <Link href={`/shop?category=${c.slug}`} className="flex items-center gap-4 rounded-md border border-line p-3 hover:border-ink">
+            <Link href={`/shop?category=${c.slug}`} className="flex items-center gap-4 rounded-2xl border border-line p-3 hover:border-ink">
               <span className="plate size-24 shrink-0 rounded-full border-line p-1.5 lg:border"><BagPhoto bag={await getBagFor(c.image)} plain className="size-full" photoClass="p-1.5" /></span>
               <span className="min-w-0"><span className="h3 block">{c.name}</span><span className="mt-1 block text-[0.95rem] text-soft">{c.description}</span><span className="mt-1 block text-sm">{c._count.products} products</span></span>
             </Link>

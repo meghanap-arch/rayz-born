@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ToastProvider } from "@/components/toast";
 import { getSettings } from "@/lib/settings";
-import { panelColours } from "@/lib/tint";
 import "./globals.css";
 
 // Read the database on every request, so admin changes show at once
@@ -15,7 +14,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings();
-  const vars = { "--brand-ink": s.colorPrimary, "--brand-aqua": s.colorAccent, "--ink-tint": `url("/tint/${s.colorPrimary.replace("#", "")}")`, ...Object.fromEntries(panelColours(s.colorPrimary, s.colorAccent).map((c, i) => [`--tint-${i + 1}`, `url("/tint/${c}")`])) } as React.CSSProperties;
+  const vars = { "--brand-ink": s.colorPrimary, "--brand-aqua": s.colorAccent, "--mat-tint": `url("/tint/${s.colorAccent.replace("#", "")}")`, "--ink-tint": `url("/tint/${s.colorPrimary.replace("#", "")}")` } as React.CSSProperties;
   return (
     <html lang="en-IN" data-scroll-behavior="smooth" style={vars}>
       <body>

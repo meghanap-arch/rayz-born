@@ -23,7 +23,7 @@ export default async function CartPage() {
         <ul className="divide-y divide-line border-y border-line">
           {cart.items.map((i) => (
             <li key={i.id} className="flex gap-4 py-5">
-              <Link href={`/product/${i.slug}`} className="shrink-0"><img src={i.image} alt="" className="size-24 rounded-md border-line plate object-contain lg:border p-1 sm:size-28" /></Link>
+              <Link href={`/product/${i.slug}`} className="shrink-0"><img src={i.image} alt="" className="size-24 rounded-2xl border-line plate object-contain lg:border p-1 sm:size-28" /></Link>
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-3">
                   <div>
@@ -43,7 +43,7 @@ export default async function CartPage() {
           ))}
         </ul>
         <aside className="self-start lg:sticky lg:top-36">
-          <div className="space-y-6 rounded-md bg-mist p-5 md:p-7">
+          <div className="space-y-6 rounded-2xl bg-mist p-5 md:p-7">
             <CouponBox coupon={cart.coupon} />
             <Totals {...cart} />
             {toFree > 0 && <p className="text-[0.95rem]">Add {inr(toFree)} more for free delivery.</p>}

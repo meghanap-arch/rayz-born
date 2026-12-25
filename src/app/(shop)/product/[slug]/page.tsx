@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { deleteReview } from "@/app/actions/shop";
 import { ActionButton } from "@/components/action-button";
 import { BuyBox } from "@/components/shop/buy-box";
+import { Callouts } from "@/components/shop/callouts";
 import { Gallery } from "@/components/shop/gallery";
 import { CompareButton, WishButton } from "@/components/shop/product-actions";
 import { PackBag } from "@/components/shop/pack-bag";
@@ -17,7 +18,6 @@ import { db } from "@/lib/db";
 import { date, inr } from "@/lib/format";
 import { cardInclude, getCompareIds, getLogoBags, getRecent, getWishlistIds, litresOf, toCard } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
-import { panelOf } from "@/lib/tint";
 
 type P = { params: Promise<{ slug: string }> };
 const load = (slug: string) => db.product.findFirst({ where: { slug, active: true }, include: { ...cardInclude, reviews: { include: { user: { select: { name: true } } }, orderBy: { createdAt: "desc" } } } });
@@ -42,40 +42,51 @@ export default async function ProductPage({ params }: P) {
   const details = row.details.split("\n").filter(Boolean);
 
   return (
-    <div className="wrap pt-6">
-      <nav aria-label="Breadcrumb" className="mb-5 text-sm text-soft">
-        <Link href="/shop" className="inline-block py-1 hover:text-ink hover:underline">Shop</Link> <span aria-hidden className="mx-1">/</span>{" "}
-        <Link href={`/shop?category=${p.categorySlug}`} className="inline-block py-1 hover:text-ink hover:underline">{p.category}</Link> <span aria-hidden className="mx-1">/</span> {p.name}
-      </nav>
-      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-        <Gallery key={p.id} slug={p.slug} panel={panelOf(p.id)} images={p.images} name={p.name} />
-        <div>
-          <h1 className="h1 mb-3">{p.name}</h1>
+    <div className="paper pb-4">
+    {/* The bag on the mat with its details labelled, and the order card beside it */}
+    <section className="mat">
+      <div aria-hidden className="tape h-7" />
+      <div className="wrap grid gap-6 pt-5 pb-10 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_23rem]">
+        <div className="min-w-0">
+          <nav aria-label="Breadcrumb" className="mb-3 text-sm font-medium">
+            <Link href="/shop" className="inline-block py-1 hover:underline">Shop</Link> <span aria-hidden className="mx-1">/</span>{" "}
+            <Link href={`/shop?category=${p.categorySlug}`} className="inline-block py-1 hover:underline">{p.category}</Link>
+          </nav>
+          <h1 className="display text-[2.7rem] md:text-6xl">{p.name}</h1>
+          <Callouts specs={p.specs} className="mt-4" foot="bottom-44"><Gallery key={p.id} slug={p.slug} panel="" images={p.images} name={p.name} /></Callouts>
+        </div>
+        <div className="self-start rounded-[2rem] bg-white p-5 lg:mt-10 lg:p-7">
           {p.reviews > 0 ? <a href="#reviews" className="inline-block py-1"><Stars value={p.rating} count={p.reviews} /></a> : <a href="#reviews" className="link text-sm">Be the first to review</a>}
-          <p className="mt-4 mb-6 max-w-prose text-lg">{p.description}</p>
+          <p className="mt-3 mb-5 text-lg">{p.description}</p>
           <BuyBox key={p.id} p={p} lowAt={Number(s.lowStockAt)} buyNow />
-          <div className="mt-3 flex flex-wrap gap-2">
-            <WishButton id={p.id} on={wish.includes(p.id)} text className="btn btn-sm hover:bg-mist" />
-            <CompareButton id={p.id} on={compare.includes(p.id)} text className="btn btn-sm hover:bg-mist" />
+          <div className="mt-3 flex flex-wrap">
+            <WishButton id={p.id} on={wish.includes(p.id)} text className="btn btn-sm px-2.5 hover:bg-mist" />
+            <CompareButton id={p.id} on={compare.includes(p.id)} text className="btn btn-sm px-2.5 hover:bg-mist" />
             <ShareButton title={p.name} />
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-mist p-4">
-            <p><span className="block font-bold">Need 10 or more?</span>Ask for a bulk price, with your logo if you like.</p>
-            <Link href={`/bulk-enquiry?product=${p.slug}`} className="btn btn-sm btn-main">Get a bulk quote</Link>
-          </div>
-          {logoBags.some((b) => b.slug === p.slug) && <Link href={`/logo-preview?product=${p.slug}`} className="btn btn-line mt-3 w-full">See your logo on this bag</Link>}
-          {details.length > 0 && (
-            <div className="mt-6 border-t border-line pt-6">
-              <h2 className="h3 mb-3">Details</h2>
-              <ul className="list-disc space-y-1.5 pl-5 marker:text-aqua">{details.map((d) => <li key={d}>{d}</li>)}</ul>
-            </div>
-          )}
-          <div className="mt-6 border-t border-line pt-6 text-[0.95rem] text-soft">
-            <p>Free delivery on orders above {inr(Number(s.freeShippingAbove))}. Cash on Delivery available.</p>
-            <p className="mt-1"><Link href="/returns" className="link text-ink">Read the return policy</Link></p>
-          </div>
+          <p className="mt-3 border-t border-line pt-3 text-sm text-soft">Free delivery on orders above {inr(Number(s.freeShippingAbove))}. Cash on Delivery available. <Link href="/returns" className="link text-ink">Read the return policy</Link></p>
         </div>
       </div>
+    </section>
+    <div className="wrap">
+      <section className="mt-6 grid gap-4 xl:grid-cols-2">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-6">
+          <p><span className="block text-xl font-bold">Need 10 or more?</span>Ask for a bulk price, with your logo if you like.</p>
+          <Link href={`/bulk-enquiry?product=${p.slug}`} className="btn btn-main">Get a bulk quote</Link>
+        </div>
+        {logoBags.some((b) => b.slug === p.slug) && (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-tape p-6">
+            <p><span className="block text-xl font-bold">Your logo, right here</span>Upload it and move it into place.</p>
+            <Link href={`/logo-preview?product=${p.slug}`} className="btn btn-main">See your logo on this bag</Link>
+          </div>
+        )}
+      </section>
+      {details.length > 0 && (
+        <section className="mt-10">
+          <h2 className="h2 mb-4">Details</h2>
+          <ul className="flex flex-wrap gap-2">{details.map((d) => <li key={d} className="rounded-xl border border-line bg-white px-4 py-2.5 font-medium">{d}</li>)}</ul>
+        </section>
+      )}
 
       {litres >= 8 && <PackBag litres={litres} laptop={/laptop/i.test(row.name + row.description + row.details)} />}
 
@@ -102,13 +113,14 @@ export default async function ProductPage({ params }: P) {
                 </li>
               ))}
             </ul>
-          ) : <p className="rounded-md bg-mist p-6">No reviews yet. Yours could be the first.</p>}
+          ) : <p className="rounded-2xl bg-mist p-6">No reviews yet. Yours could be the first.</p>}
         </div>
       </section>
 
       {related.length > 0 && <section className="mt-20"><h2 className="h2 mb-7">More in {p.category}</h2><ProductGrid products={related.map(toCard)} row /></section>}
       {recent.length > 0 && <section className="mt-20"><h2 className="h2 mb-7">Recently viewed</h2><ProductGrid products={recent} row /></section>}
       <TrackView id={p.id} />
+    </div>
     </div>
   );
 }

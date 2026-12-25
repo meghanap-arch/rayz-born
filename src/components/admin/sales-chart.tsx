@@ -17,7 +17,7 @@ export function SalesChart({ days }: { days: { label: string; total: number }[] 
           {days.map((d, i) => (
             <li key={d.label} className="relative flex h-full min-w-0 flex-1 items-end" onMouseEnter={() => setAt(i)} onClick={() => setAt(i)}>
               <div className={`w-full rounded-t-[3px] ${at === null || at === i ? "bg-ink" : "bg-ink/45"}`} style={{ height: `${(d.total / max) * 100}%` }}><span className="sr-only">{d.label}: {inr(d.total)}</span></div>
-              {at === i && <span aria-hidden className={`pointer-events-none absolute -top-2 z-10 rounded-[3px] bg-aqua px-2 py-1 text-sm whitespace-nowrap ${i > 9 ? "right-0" : i < 4 ? "left-0" : "left-1/2 -translate-x-1/2"}`}><b>{inr(d.total)}</b> on {d.label}</span>}
+              {at === i && <span aria-hidden className={`pointer-events-none absolute -top-2 z-10 rounded-2xl bg-aqua px-2 py-1 text-sm whitespace-nowrap ${i > 9 ? "right-0" : i < 4 ? "left-0" : "left-1/2 -translate-x-1/2"}`}><b>{inr(d.total)}</b> on {d.label}</span>}
             </li>
           ))}
         </ul>

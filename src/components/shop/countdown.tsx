@@ -16,7 +16,7 @@ export function Countdown({ endsAt }: { endsAt: string }) {
   return (
     <div role="timer" aria-label="Time left on this offer" className="flex gap-2 sm:gap-3">
       {parts.map(([l, n]) => (
-        <div key={l} className="w-[4.25rem] rounded-[3px] bg-white py-2.5 text-center text-ink sm:w-20">
+        <div key={l} className="w-[4.25rem] rounded-2xl bg-white py-2.5 text-center text-ink sm:w-20">
           <div className="display text-3xl tabular-nums sm:text-4xl">{left === null ? "--" : String(n).padStart(2, "0")}</div>
           <div className="mt-1 text-xs text-soft">{l}</div>
         </div>

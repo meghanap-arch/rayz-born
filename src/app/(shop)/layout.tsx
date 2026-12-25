@@ -8,13 +8,15 @@ import { getCompareIds } from "@/lib/products";
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const [cart, compare] = await Promise.all([getCart(), getCompareIds()]);
   return (
-    <>
+    <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
       <a href="#main" className="btn btn-main sr-only z-50 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
       <Header />
-      <main id="main" className="min-h-[60vh]">{children}</main>
-      <Footer />
+      <div className="min-w-0">
+        <main id="main" className="min-h-[60vh]">{children}</main>
+        <Footer />
+      </div>
       <ComparePill count={compare.length} />
       <BottomNav cartCount={cart.count} />
-    </>
+    </div>
   );
 }

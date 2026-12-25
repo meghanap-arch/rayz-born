@@ -27,14 +27,14 @@ export default async function Account() {
       <h1 className="h1 mb-1">Hello, {user.name.split(" ")[0]}</h1>
       <p className="mb-8 text-soft">{user.email}</p>
       {last && (
-        <Link href={`/account/orders/${last.number}`} className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md bg-mist p-5 hover:bg-aqua">
+        <Link href={`/account/orders/${last.number}`} className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist p-5 hover:bg-aqua">
           <span><span className="block text-sm text-soft">Latest order</span><span className="font-bold">{last.number}</span>, {date(last.createdAt)}, {inr(last.total)}</span>
           <StatusTag value={last.status} />
         </Link>
       )}
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {tiles.map(({ href, label, note, Icon }) => (
-          <li key={href}><Link href={href} className="flex items-center gap-4 rounded-md border border-line p-4 hover:border-ink"><Icon size={24} /><span><span className="block font-bold">{label}</span><span className="text-sm text-soft">{note}</span></span></Link></li>
+          <li key={href}><Link href={href} className="flex items-center gap-4 rounded-2xl border border-line p-4 hover:border-ink"><Icon size={24} /><span><span className="block font-bold">{label}</span><span className="text-sm text-soft">{note}</span></span></Link></li>
         ))}
       </ul>
       {user.role === "ADMIN" && <Link href="/admin" className="btn btn-main mt-6 mr-3">Open admin panel</Link>}

@@ -30,7 +30,7 @@ export default async function Dashboard() {
     <>
       <Title>Dashboard</Title>
       <ul className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-        {stats.map(([l, v, h, n]) => <li key={l}><Link href={h} className="block h-full rounded-md bg-mist p-4 hover:bg-aqua md:p-5"><span className="text-soft">{l}</span><span className="display mt-1 block text-3xl md:text-4xl">{v}</span>{n && <span className="mt-1 block text-sm text-soft">{n}</span>}</Link></li>)}
+        {stats.map(([l, v, h, n], i) => <li key={l}><Link href={h} className={`block h-full rounded-3xl p-4 md:p-6 ${["bg-ink text-white hover:bg-deep [&_.text-soft]:text-white/80", "bg-aqua hover:bg-white", "bg-white hover:bg-aqua", "bg-tape hover:bg-white"][i]}`}><span className="text-soft">{l}</span><span className="display mt-1 block text-3xl md:text-4xl">{v}</span>{n && <span className="mt-1 block text-sm text-soft">{n}</span>}</Link></li>)}
       </ul>
       <section className="panel mt-6"><h2 className="h3 mb-1">Sales in the last 14 days</h2><p className="mb-5 text-sm text-soft">{inr(days.reduce((t, d) => t + d.total, 0))} in total. Cancelled and unpaid online orders are not counted.</p><SalesChart days={days} /></section>
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.5fr_1fr]">

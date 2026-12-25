@@ -9,11 +9,15 @@ import { parseImages, salePrice } from "./format";
 
 export const cardInclude = { category: true, variants: { orderBy: [{ sort: "asc" }, { id: "asc" }] } } satisfies Prisma.ProductInclude;
 
+/** Turns "Material: Nylon" lines into pairs. A line without a colon has an empty name. */
+export const specsOf = (details: string) => details.split("\n").map((d) => d.trim()).filter(Boolean).map((d): [string, string] => { const i = d.indexOf(":"); return i < 0 ? ["", d] : [d.slice(0, i).trim(), d.slice(i + 1).trim()]; });
+
 /** Plain product data that is safe to send to the browser */
 export function toCard(p: Product & { category: Category; variants: Variant[] }) {
   const images = parseImages(p.images);
   return {
     id: p.id, slug: p.slug, name: p.name, description: p.description,
+    specs: specsOf(p.details),
     category: p.category.name, categorySlug: p.category.slug,
     images: images.length ? images : ["/images/placeholder.svg"],
     mrp: p.mrp, price: p.price, discount: p.discount, optionLabel: p.optionLabel,
@@ -76,4 +80,10 @@ export const getBagFor = cache(async (image: string): Promise<Bag> => {
   const p = image && (await db.product.findFirst({ where: { images: { contains: image } }, select: { slug: true, images: true } }));
   const known = p ? bagOf({ slug: p.slug, images: parseImages(p.images) }) : null;
   return known?.src === image ? known : { src: image || "/images/placeholder.svg", depth: known?.depth ?? 0.17 };
+});
+
+/** Details of the product shown in a banner, for the labels around it */
+export const getSpecsFor = cache(async (image: string) => {
+  const p = image && (await db.product.findFirst({ where: { images: { contains: image } }, select: { details: true } }));
+  return p ? specsOf(p.details) : [];
 });

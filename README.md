@@ -1,5 +1,7 @@
 # Rayz Born online shop
 
+Design option 3: The Cutting Mat. Font: Bricolage Grotesque (free, open licence).
+
 An online shop with a customer side and an admin panel.
 Built with Next.js, TypeScript, Tailwind CSS, Prisma and SQLite. It runs on your computer with no outside keys.
 

@@ -63,13 +63,13 @@ export function LogoStudio({ bags, start }: { bags: Bag[]; start: string }) {
   return (
     <div className="grid gap-8 md:grid-cols-[1.1fr_1fr] lg:gap-14">
       <div className="md:sticky md:top-36 md:self-start">
-        <div ref={stage} className="plate relative aspect-square w-full touch-pan-y overflow-hidden rounded-md border border-line select-none">
+        <div ref={stage} className="plate relative aspect-square w-full touch-pan-y overflow-hidden rounded-2xl border border-line select-none">
           <img src={bag.image} alt={bag.name} draggable={false} className="pointer-events-none size-full object-contain p-2" />
           <button
             type="button"
             aria-label="Your logo. Drag it, or use the arrow keys to move it."
             style={{ left: `${pos.x}%`, top: `${pos.y}%`, width: `${size}%`, transform: `translate(-50%, -50%) rotate(${turn}deg)` }}
-            className="absolute flex cursor-grab touch-none before:absolute before:-inset-4 items-center justify-center rounded-[3px] outline-1 outline-offset-4 outline-dashed outline-aqua active:cursor-grabbing"
+            className="absolute flex cursor-grab touch-none before:absolute before:-inset-4 items-center justify-center rounded-2xl outline-1 outline-offset-4 outline-dashed outline-aqua active:cursor-grabbing"
             onPointerDown={(e) => { const p = point(e); grab.current = { dx: pos.x - p.x, dy: pos.y - p.y }; e.currentTarget.setPointerCapture(e.pointerId); }}
             onPointerMove={(e) => { if (!grab.current) return; const p = point(e); move(p.x + grab.current.dx, p.y + grab.current.dy); }}
             onPointerUp={() => (grab.current = null)}
@@ -92,7 +92,7 @@ export function LogoStudio({ bags, start }: { bags: Bag[]; start: string }) {
           <h2 className="h3 mb-3">1. Pick a bag</h2>
           <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5">
             {bags.map((b) => (
-              <li key={b.slug}><button type="button" aria-label={b.name} title={b.name} aria-pressed={b.slug === bag.slug} onClick={() => setSlug(b.slug)} className={`plate w-full overflow-hidden rounded-[3px] border-2 ${b.slug === bag.slug ? "border-ink" : "border-line hover:border-aqua"}`}><img src={b.image} alt="" loading="lazy" className="aspect-square w-full object-contain p-1" /></button></li>
+              <li key={b.slug}><button type="button" aria-label={b.name} title={b.name} aria-pressed={b.slug === bag.slug} onClick={() => setSlug(b.slug)} className={`plate w-full overflow-hidden rounded-2xl border-2 ${b.slug === bag.slug ? "border-ink" : "border-line hover:border-aqua"}`}><img src={b.image} alt="" loading="lazy" className="aspect-square w-full object-contain p-1" /></button></li>
             ))}
           </ul>
           <p className="mt-2 font-semibold">{bag.name}</p>
@@ -119,7 +119,7 @@ export function LogoStudio({ bags, start }: { bags: Bag[]; start: string }) {
           <label className="block"><span className="label">Size</span><input type="range" min={10} max={60} value={size} onChange={(e) => setSize(Number(e.target.value))} className="h-8 w-full accent-ink" /></label>
           <label className="mt-2 block"><span className="label">Tilt</span><input type="range" min={-30} max={30} value={turn} onChange={(e) => setTurn(Number(e.target.value))} className="h-8 w-full accent-ink" /></label>
         </div>
-        <div className="rounded-md bg-mist p-4">
+        <div className="rounded-2xl bg-mist p-4">
           <p className="mb-3">Like how it looks? Ask for a price. We will reply and ask you for the logo file.</p>
           <Link href={`/bulk-enquiry?product=${bag.slug}&logo=1`} className="btn btn-main w-full">Get a quote with my logo</Link>
         </div>

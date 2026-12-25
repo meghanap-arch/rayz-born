@@ -63,36 +63,29 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Q> 
   ].filter((c) => !!c);
 
   return (
-    <>
-    <div className="panel-4 relative overflow-hidden">
-      <div className="wrap relative flex min-h-44 flex-col justify-center py-8 md:min-h-64">
-      {cat?.image && !q && <BagPhoto key={cat.slug} bag={await getBagFor(cat.image)} eager sharp touch move="sway" zoom={1.24} className="absolute top-0 right-1 h-full w-[42%] md:right-10 md:w-[30rem]" photoClass="p-3" />}
-      <h1 className="display on-panel max-w-[11ch] text-5xl max-md:max-w-[58%] leading-[0.92] md:text-8xl">{q ? `Results for "${q}"` : cat ? cat.name : sale ? "On sale" : "Shop all"}</h1>
-      {cat?.description && !q && <p className="on-panel mt-3 max-w-xl text-lg max-md:hidden">{cat.description}</p>}
+    <div className="paper pb-4">
+      <div className="mat relative overflow-hidden">
+        <div aria-hidden className="tape h-7" />
+        <div className="wrap relative flex min-h-40 flex-col justify-center py-8 md:min-h-60">
+          {cat?.image && !q && <BagPhoto key={cat.slug} bag={await getBagFor(cat.image)} eager sharp touch move="sway" zoom={1.22} className="absolute top-0 right-1 h-full w-[42%] md:right-8 md:w-[26rem]" photoClass="p-3" />}
+          <h1 className="display on-panel max-w-[11ch] text-5xl max-md:max-w-[58%] md:text-7xl">{q ? `Results for "${q}"` : cat ? cat.name : sale ? "On sale" : "All bags"}</h1>
+          {cat?.description && !q && <p className="on-panel mt-3 max-w-md text-lg font-medium max-md:hidden">{cat.description}</p>}
+        </div>
       </div>
-    </div>
-    <div className="wrap">
-      <div className="mt-8 gap-10 lg:grid lg:grid-cols-[15rem_1fr]">
-        <Filters values={base} categories={[{ name: "All categories", href: link({ category: "" }), on: !category }, ...cats.map((c) => ({ name: c.name, href: link({ category: c.slug }), on: c.slug === category, n: c._count.products }))]} />
-        <div className="min-w-0">
-          <div className="mb-5 flex items-center justify-between gap-4">
-            <p className="text-soft max-lg:hidden" role="status">{total} product{total === 1 ? "" : "s"}</p>
-            <span className="lg:hidden" />
-            <SortSelect value={sort} />
-          </div>
+      <div className="wrap pt-6">
+      <Filters values={base}><SortSelect value={sort} /></Filters>
+      <p className="mb-4 text-soft" role="status">{total} product{total === 1 ? "" : "s"}</p>
           {chips.length > 0 && (
             <ul className="mb-6 flex flex-wrap gap-2">
-              {chips.map((c) => <li key={c.label}><Link href={c.href} aria-label={`Remove filter ${c.label}`} className="btn btn-sm bg-mist hover:bg-aqua">{c.label} <span aria-hidden>×</span></Link></li>)}
+              {chips.map((c) => <li key={c.label}><Link href={c.href} aria-label={`Remove filter ${c.label}`} className="btn btn-sm bg-white hover:bg-tape">{c.label} <span aria-hidden>×</span></Link></li>)}
               {chips.length > 1 && <li><Link href="/shop" className="link inline-flex min-h-10 items-center px-2 text-sm">Clear all</Link></li>}
             </ul>
           )}
-          {rows.length ? <ProductGrid products={rows.map(toCard)} cols="lg:grid-cols-3" /> : (
+          {rows.length ? <ProductGrid products={rows.map(toCard)} cols="lg:grid-cols-3 xl:grid-cols-4" /> : (
             <Empty title="No products match" text="Try a different word, or remove a filter to see more." href="/shop" action="Show all products" />
           )}
           <Pager page={page} pages={pages} href={(p) => link({ page: p > 1 ? String(p) : "" })} />
-        </div>
       </div>
     </div>
-    </>
   );
 }
